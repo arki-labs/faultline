@@ -10,3 +10,4 @@ backend/src/*.generated.ts
 backend/drizzle
 test-results
 playwright-report
+docs/journeys/*.json

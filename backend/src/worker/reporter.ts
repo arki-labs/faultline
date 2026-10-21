@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
-import { getLogger } from '@arki/log';
 import { isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
+import { getLogger } from '@arki/log';
 import { backoff, createRetryPolicy } from '@arki/resilience';
 
 import type { WorkerReport } from '../protocol';
@@ -31,7 +31,8 @@ export function createReporter(dispatchId: string) {
       { headers: { [WORKER_SECRET_HEADER]: env.WORKER_SECRET }, body: { reportId, dispatchId, report } },
       { headers: { 'idempotency-key': reportId } },
     );
-    if (isFailure(result)) log.warn('report {kind} for {dispatchId} lost: {code}', { kind: report.kind, dispatchId, code: result.code });
+    if (isFailure(result))
+      log.warn('report {kind} for {dispatchId} lost: {code}', { kind: report.kind, dispatchId, code: result.code });
   }
 
   return {

@@ -2,7 +2,7 @@
   "name": "faultline",
   "version": "0.0.0",
   "private": true,
-  "description": "Faultline \u2014 an @arki demo. A document-dispatch service with a chaos panel: kill the worker, duplicate a webhook, make delivery uncertain, and watch the journal and the backoff recover.",
+  "description": "Faultline — an @arki demo. A document-dispatch service with a chaos panel: kill the worker, duplicate a webhook, make delivery uncertain, and watch the journal and the backoff recover.",
   "type": "module",
   "workspaces": [
     "backend",

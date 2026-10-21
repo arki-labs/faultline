@@ -6,7 +6,6 @@ import { Button } from '@arki/ui/button';
 import { Input } from '@arki/ui/input';
 import { Label } from '@arki/ui/label';
 import { Textarea } from '@arki/ui/textarea';
-
 import type { ChaosFlag } from '@faultline/backend/chaos';
 import { CHAOS_FLAGS } from '@faultline/backend/chaos';
 
@@ -53,7 +52,14 @@ export function SendForm() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="doc-title">Title</Label>
-            <Input id="doc-title" value={title} onChange={event => { setTitle(event.target.value); }} required />
+            <Input
+              id="doc-title"
+              value={title}
+              onChange={event => {
+                setTitle(event.target.value);
+              }}
+              required
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="doc-recipient">Recipient</Label>
@@ -61,14 +67,23 @@ export function SendForm() {
               id="doc-recipient"
               type="email"
               value={recipient}
-              onChange={event => { setRecipient(event.target.value); }}
+              onChange={event => {
+                setRecipient(event.target.value);
+              }}
               required
             />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="doc-body">Body</Label>
-          <Textarea id="doc-body" rows={3} value={body} onChange={event => { setBody(event.target.value); }} />
+          <Textarea
+            id="doc-body"
+            rows={3}
+            value={body}
+            onChange={event => {
+              setBody(event.target.value);
+            }}
+          />
         </div>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium">Chaos for this send</legend>
@@ -79,7 +94,9 @@ export function SendForm() {
                   type="checkbox"
                   className="mt-1"
                   checked={chaos.has(flag)}
-                  onChange={event => { toggle(flag, event.target.checked); }}
+                  onChange={event => {
+                    toggle(flag, event.target.checked);
+                  }}
                 />
                 <span>
                   <span className="font-medium">{CHAOS_LABELS[flag].label}</span>

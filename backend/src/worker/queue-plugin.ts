@@ -1,13 +1,12 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-
 import { PGlite } from '@electric-sql/pglite';
 
-import { getLogger } from '@arki/log';
 import { plugin } from '@arki/dot/plugin';
 import { isFailure } from '@arki/failure';
 import { createLocks, LockHeld } from '@arki/lock';
 import { fileStore } from '@arki/lock/file';
+import { getLogger } from '@arki/log';
 import { createRuntimeLocalQueueInstance } from '@arki/queue/runtime-local';
 
 import type { DeliverInput } from '../protocol';

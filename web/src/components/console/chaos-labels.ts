@@ -4,7 +4,10 @@ import type { ChaosFlag } from '@faultline/backend/chaos';
 export const CHAOS_LABELS = {
   slowJob: { label: 'Slow job (4 s)', hint: 'Holds the job long enough to kill or stop the worker mid-run.' },
   duplicateWebhook: { label: 'Deliver the webhook twice', hint: 'The same signed message goes out a second time.' },
-  partnerBusy: { label: 'Partner busy', hint: 'A returned 503, twice. `while(PartnerBusy)` names it, so it is retried.' },
+  partnerBusy: {
+    label: 'Partner busy',
+    hint: 'A returned 503, twice. `while(PartnerBusy)` names it, so it is retried.',
+  },
   partnerRefuses: { label: 'Partner refuses', hint: 'A returned 422. Not named in `while`: one try, no retry.' },
   workerThrows: { label: 'Job throws', hint: 'The step throws on two tries. A throw follows the backoff.' },
   webhookTimeout: { label: 'Webhook timeout', hint: 'The partner hangs on the first try, past the 1 s timeout.' },

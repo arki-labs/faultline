@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { isFailure } from '@arki/failure';
 import { CommandConflict, CommandNotFound } from '@arki/journal';
 
-import { chaosFlagSchema, reportSchema, RETRY_REASON_KINDS } from '../../protocol';
 import { j } from '../../journal/journal';
 import { markHandlerRan, replayedInContext } from '../../journal/replay-probe';
+import { chaosFlagSchema, reportSchema, RETRY_REASON_KINDS } from '../../protocol';
 import { Dispatch, PartnerInbox, Worker } from './schema';
 
 const tracer = trace.getTracer('@faultline/backend');
@@ -34,7 +34,10 @@ export const MailRejected = j.event(
   'MailRejected',
   z.object({ retryable: z.boolean(), upstreamStatus: z.int().nullable() }),
 );
-export const MailReconciled = j.event('MailReconciled', z.object({ found: z.boolean(), messageId: z.string().nullable() }));
+export const MailReconciled = j.event(
+  'MailReconciled',
+  z.object({ found: z.boolean(), messageId: z.string().nullable() }),
+);
 export const RetryScheduled = j.event(
   'RetryScheduled',
   z.object({ retry: z.int(), delayMs: z.number(), reason: z.string(), reasonKind: z.enum(RETRY_REASON_KINDS) }),
@@ -104,8 +107,7 @@ export const dispatch = j
   .on(WebhookRefused, () => ({ webhookStatus: 'refused' }))
   .on(AttemptFinished, (_row, e) => ({
     openAttempt: null,
-    status:
-      e.data.outcome === 'threw' ? (e.data.willRetry ? 'retrying' : 'failed') : e.data.outcome,
+    status: e.data.outcome === 'threw' ? (e.data.willRetry ? 'retrying' : 'failed') : e.data.outcome,
   }));
 
 export const worker = j
@@ -115,7 +117,8 @@ export const worker = j
   .on(WorkerReady, (_row, e) => ({ state: 'running', pid: e.data.pid }))
   .on(WorkerSignalled, (_row, e) => ({ state: e.data.signal === 'SIGKILL' ? 'killing' : 'draining' }))
   .on(WorkerExited, (_row, e) => ({
-    state: e.data.signal === 'SIGKILL' ? 'killed' : e.data.code === 0 || e.data.signal === 'SIGTERM' ? 'stopped' : 'crashed',
+    state:
+      e.data.signal === 'SIGKILL' ? 'killed' : e.data.code === 0 || e.data.signal === 'SIGTERM' ? 'stopped' : 'crashed',
     pid: null,
   }));
 

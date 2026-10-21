@@ -9,8 +9,8 @@ import type { StartedApp } from './core/context';
 import type { DeliverInput, WorkerReport } from './protocol';
 import { app } from './app';
 import { journal, queueDispatch, recordReport } from './features/dispatch/journal';
-import { reconcileUncertainMail } from './features/dispatch/reconcile';
 import { dispatchEvents, findDispatch, partnerInbox } from './features/dispatch/read';
+import { reconcileUncertainMail } from './features/dispatch/reconcile';
 import { hooksEngine } from './hooks';
 import { PartnerBusy, PartnerRefused } from './protocol';
 import { documentMail, providerTransport } from './worker/mail';
@@ -42,7 +42,9 @@ async function newDispatch(chaos: DeliverInput['chaos']): Promise<DeliverInput> 
     chaos,
   };
   const { dispatchId: id, ...rest } = input;
-  orThrow(await journal.run(started.services.db, queueDispatch, { id, visitorId: 'v_test', ...rest }, { actor: 'web' }));
+  orThrow(
+    await journal.run(started.services.db, queueDispatch, { id, visitorId: 'v_test', ...rest }, { actor: 'web' }),
+  );
   return input;
 }
 
@@ -112,7 +114,12 @@ describe('the journal', () => {
       journal.run(started.services.db, recordReport, { dispatchId: input.dispatchId, report }, { actor: 'worker' });
     orThrow(await run({ kind: 'attempt.started', attempt: 1, pid: 101 }));
     orThrow(await run({ kind: 'attempt.started', attempt: 2, pid: 202 }));
-    expect(await types(input.dispatchId)).toEqual(['DispatchQueued', 'AttemptStarted', 'ClaimExpired', 'AttemptStarted']);
+    expect(await types(input.dispatchId)).toEqual([
+      'DispatchQueued',
+      'AttemptStarted',
+      'ClaimExpired',
+      'AttemptStarted',
+    ]);
   });
 });
 

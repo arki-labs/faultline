@@ -29,7 +29,14 @@ export function OutsidePanel() {
           ))}
         </ul>
         <div>
-          <Button variant="outline" size="sm" disabled={reconcile.isPending} onClick={() => { reconcile.mutate({}); }}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={reconcile.isPending}
+            onClick={() => {
+              reconcile.mutate({});
+            }}
+          >
             Reconcile uncertain mail now
           </Button>
         </div>

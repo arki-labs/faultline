@@ -104,7 +104,12 @@ export async function providerOutbox(db: Database, visitorId: string) {
   return db
     .select()
     .from(ProviderMail)
-    .where(inArray(ProviderMail.idempotencyKey, ids.map(({ id }) => `dispatch:${id}`)))
+    .where(
+      inArray(
+        ProviderMail.idempotencyKey,
+        ids.map(({ id }) => `dispatch:${id}`),
+      ),
+    )
     .orderBy(desc(ProviderMail.createdAt))
     .limit(20);
 }

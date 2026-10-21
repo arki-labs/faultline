@@ -14,7 +14,13 @@ type TimelineEvent = {
 };
 
 /** The event types the backoff timeline follows: attempts, claims and retries. */
-const BACKOFF_TYPES = new Set(['AttemptStarted', 'ClaimExpired', 'RetryScheduled', 'RetriesExhausted', 'AttemptFinished']);
+const BACKOFF_TYPES = new Set([
+  'AttemptStarted',
+  'ClaimExpired',
+  'RetryScheduled',
+  'RetriesExhausted',
+  'AttemptFinished',
+]);
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour12: false });
 

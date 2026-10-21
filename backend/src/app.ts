@@ -7,9 +7,9 @@ import type { relations } from './db';
 import { dbOptions } from './db';
 import { migrations } from './db-migrations.generated';
 import { env } from './env';
+import { features } from './features';
 import { reconcileSchedule } from './features/dispatch/reconcile';
 import { workerSupervisor } from './features/workers/supervisor';
-import { features } from './features';
 import { APP_NAME } from './info';
 
 /**

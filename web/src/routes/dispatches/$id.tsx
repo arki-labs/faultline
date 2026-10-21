@@ -81,10 +81,21 @@ function IncidentTools({ dispatchId }: { dispatchId: string }) {
         The model reads this dispatch&apos;s journal and describes it. It never picks a recovery: the code already did.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={explain.isPending} onClick={() => { explain.mutate({ dispatchId }); }}>
+        <Button
+          disabled={explain.isPending}
+          onClick={() => {
+            explain.mutate({ dispatchId });
+          }}
+        >
           {explain.isPending ? 'Explaining…' : 'Explain this incident'}
         </Button>
-        <Button variant="outline" disabled={draft.isPending} onClick={() => { draft.mutate({ dispatchId }); }}>
+        <Button
+          variant="outline"
+          disabled={draft.isPending}
+          onClick={() => {
+            draft.mutate({ dispatchId });
+          }}
+        >
           {draft.isPending ? 'Drafting…' : 'Draft a timeline'}
         </Button>
       </div>

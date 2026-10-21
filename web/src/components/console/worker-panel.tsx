@@ -43,13 +43,31 @@ export function WorkerPanel() {
         </span>
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="destructive" disabled={busy} onClick={() => { kill.mutate({}); }}>
+        <Button
+          variant="destructive"
+          disabled={busy}
+          onClick={() => {
+            kill.mutate({});
+          }}
+        >
           Kill worker
         </Button>
-        <Button variant="outline" disabled={busy} onClick={() => { stop.mutate({}); }}>
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            stop.mutate({});
+          }}
+        >
           {stop.isPending ? 'Draining…' : 'Stop worker'}
         </Button>
-        <Button variant="secondary" disabled={busy} onClick={() => { start.mutate({}); }}>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => {
+            start.mutate({});
+          }}
+        >
           {start.isPending ? 'Starting…' : 'Start worker'}
         </Button>
       </div>
@@ -60,8 +78,8 @@ export function WorkerPanel() {
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Kill is SIGKILL: the job&apos;s claim stays behind until it expires (6 s), then the next worker runs it again. Stop is
-        SIGTERM: the worker finishes the job in flight, then exits.
+        Kill is SIGKILL: the job&apos;s claim stays behind until it expires (6 s), then the next worker runs it again.
+        Stop is SIGTERM: the worker finishes the job in flight, then exits.
       </p>
     </section>
   );

@@ -4,6 +4,6 @@
  */
 import { startFakeOllama } from '../backend/src/ai/fake-ollama';
 
-const port = Number(process.argv[2] ?? '3478');
+const port = Number(process.argv[2] ?? '3578');
 const ollama = await startFakeOllama({ port });
 console.log(`fake ollama on ${ollama.url}`);

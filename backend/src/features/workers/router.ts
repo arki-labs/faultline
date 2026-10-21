@@ -1,16 +1,13 @@
-
+import { isFailure } from '@arki/failure';
 import { errorMap, orThrowRpc } from '@arki/failure/orpc';
 import { LockHeld } from '@arki/lock';
 
 import { publicProcedure } from '../../core/orpc';
 import { workerRow } from '../dispatch/read';
-import { isFailure } from '@arki/failure';
-
 import { ChaosDisabled, ChaosRateLimited } from './chaos-gate';
 import { WorkerAlreadyRunning, WorkerBusy, WorkerDidNotStart, WorkerNotRunning } from './supervisor';
 
 const gateErrors = [ChaosDisabled, ChaosRateLimited] as const;
-
 
 export const workersRouter = {
   /** The worker as the journal last saw it, plus a live health check. */
@@ -46,13 +43,11 @@ export const workersRouter = {
     }),
 
   /** SIGKILL: no goodbye. */
-  kill: publicProcedure
-    .errors(errorMap(WorkerNotRunning, ...gateErrors))
-    .handler(async ({ context, errors }) => {
-      const allowed = context.chaosGate.check(context.visitorId);
-      if (isFailure(allowed)) return orThrowRpc(allowed, errors);
-      return orThrowRpc(await context.supervisor.kill(), errors);
-    }),
+  kill: publicProcedure.errors(errorMap(WorkerNotRunning, ...gateErrors)).handler(async ({ context, errors }) => {
+    const allowed = context.chaosGate.check(context.visitorId);
+    if (isFailure(allowed)) return orThrowRpc(allowed, errors);
+    return orThrowRpc(await context.supervisor.kill(), errors);
+  }),
 
   /** Live `dot doctor --json` for both processes: `app.diagnostics`. */
   doctor: publicProcedure.handler(async ({ context }) => {
@@ -60,4 +55,3 @@ export const workersRouter = {
     return { web: context.doctor(), worker: health?.doctor ?? null };
   }),
 };
-

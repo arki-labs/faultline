@@ -32,7 +32,11 @@ export function DispatchList() {
               {rows.map(row => (
                 <tr key={row.id} className="border-t border-border" data-dispatch={row.id}>
                   <td className="px-3 py-2">
-                    <Link to="/dispatches/$id" params={{ id: row.id }} className="font-medium underline-offset-2 hover:underline">
+                    <Link
+                      to="/dispatches/$id"
+                      params={{ id: row.id }}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
                       {row.title}
                     </Link>
                     <span className="block font-mono text-xs text-muted-foreground">{row.id}</span>

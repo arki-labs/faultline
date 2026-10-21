@@ -25,8 +25,8 @@ export function ProviderSetup({ provider, model, problem, checking, onCheckAgain
       <Alert>
         <AlertTitle id="provider-setup">Set up a provider</AlertTitle>
         <AlertDescription>
-          {HEADLINES[problem]} ({provider} · {model}). The incident tools use a real model, so they wait until one
-          is ready.
+          {HEADLINES[problem]} ({provider} · {model}). The incident tools use a real model, so they wait until one is
+          ready.
         </AlertDescription>
       </Alert>
       <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm text-muted-foreground">

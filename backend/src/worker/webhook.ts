@@ -1,9 +1,9 @@
+import type { FailureReason } from '@arki/resilience';
 import { isFailure } from '@arki/failure';
 import { RequestTimeout } from '@arki/http';
 import { createClient } from '@arki/http/client';
 import { standardWebhooks } from '@arki/http/webhooks';
 import { backoff, createRetryPolicy } from '@arki/resilience';
-import type { FailureReason } from '@arki/resilience';
 
 import type { DeliverInput, EndpointFault, PartnerEvent } from '../protocol';
 import type { Reporter } from './reporter';
@@ -23,15 +23,15 @@ export const WEBHOOK_TIMEOUT_MS = 1_000;
  * - `PartnerRefused` (422) is not named. It comes back after one try, as a
  *   value, and nothing is thrown.
  */
-export const webhookRetry = backoff
-  .exponential({ base: 300, max: 2_000 })
-  .upTo(3)
-  .while(PartnerBusy, RequestTimeout);
+export const webhookRetry = backoff.exponential({ base: 300, max: 2_000 }).upTo(3).while(PartnerBusy, RequestTimeout);
 // #endregion webhook-retry
 
 const describe = (reason: FailureReason) =>
   'error' in reason
-    ? { reason: reason.error instanceof Error ? reason.error.message : String(reason.error), reasonKind: 'thrown' as const }
+    ? {
+        reason: reason.error instanceof Error ? reason.error.message : String(reason.error),
+        reasonKind: 'thrown' as const,
+      }
     : {
         reason: isFailure(reason.value) ? reason.value.code : 'unexpected value',
         reasonKind: 'returned' as const,

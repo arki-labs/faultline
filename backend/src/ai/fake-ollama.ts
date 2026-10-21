@@ -40,7 +40,9 @@ function answerFor(raw: string): unknown {
   const prompt = request.messages.map(message => message.content).join('\n');
   if (fields.includes('entries')) {
     const seqs = prompt.includes(INVALID_MARKER) ? [99_999] : citedSeqs(prompt).slice(0, 3);
-    return { entries: seqs.map((seq, index) => ({ seq, title: `Step ${index + 1}`, detail: `Journal event #${seq}.` })) };
+    return {
+      entries: seqs.map((seq, index) => ({ seq, title: `Step ${index + 1}`, detail: `Journal event #${seq}.` })),
+    };
   }
   return EXPLANATION;
 }

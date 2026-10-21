@@ -2,7 +2,6 @@ import { context, trace } from '@opentelemetry/api';
 
 import { createAppRuntime } from '@arki/dot/runtime';
 import { orThrow } from '@arki/failure';
-
 import { app } from '@faultline/backend/app';
 import { SYSTEM_VISITOR, withVisitor } from '@faultline/backend/xray';
 
