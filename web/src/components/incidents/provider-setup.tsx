@@ -16,8 +16,8 @@ const HEADLINES = {
 } as const satisfies Record<ProviderSetupProps['problem'], string>;
 
 /**
- * The "set up a provider" screen. The studio never invents a collection: with
- * no model to call, it says what is missing and how to fix it.
+ * The "set up a provider" screen. The incident tools never invent an
+ * explanation: with no model to call, they say what is missing and how to fix it.
  */
 export function ProviderSetup({ provider, model, problem, checking, onCheckAgain }: ProviderSetupProps) {
   return (
@@ -25,8 +25,8 @@ export function ProviderSetup({ provider, model, problem, checking, onCheckAgain
       <Alert>
         <AlertTitle id="provider-setup">Set up a provider</AlertTitle>
         <AlertDescription>
-          {HEADLINES[problem]} ({provider} · {model}). The studio drafts collections with a real model, so it waits
-          until one is ready.
+          {HEADLINES[problem]} ({provider} · {model}). The incident tools use a real model, so they wait until one
+          is ready.
         </AlertDescription>
       </Alert>
       <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm text-muted-foreground">

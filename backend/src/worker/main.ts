@@ -17,7 +17,7 @@ import { http } from '@arki/http/dot';
 import { asyncContext, fromEnv, stdout } from '@arki/log/node';
 
 import type { DeliveryQueue } from './queue-plugin';
-import { env } from '../env';
+import { env, requireSecrets } from '../env';
 import { WORKER_APP_NAME } from '../info';
 import { enqueueDelivery, workerHealth } from '../protocol';
 import { deliveryQueue } from './queue-plugin';
@@ -52,6 +52,7 @@ export const workerApp = defineApp(WORKER_APP_NAME, { version: env.APP_VERSION, 
   .serve(http({ port: env.WORKER_PORT, hostname: '127.0.0.1' }));
 
 if (import.meta.main) {
+  requireSecrets();
   const app = await workerApp.start();
   if (isFailure(app)) {
     process.stderr.write(`faultline worker did not start: ${app.code} ${app.message}\n`);
@@ -59,4 +60,13 @@ if (import.meta.main) {
   }
   doctor.read = () => app.diagnostics;
   hookSignals(app, { timeoutMs: 15_000 });
+}
+
+// A worker whose web server died must not keep the queue folder locked: when
+// the parent process goes away (we get re-parented), drain and exit.
+if (import.meta.main && process.env.FAULTLINE_SUPERVISED === '1') {
+  const parent = process.ppid;
+  setInterval(() => {
+    if (process.ppid !== parent) process.kill(process.pid, 'SIGTERM');
+  }, 1_000).unref();
 }

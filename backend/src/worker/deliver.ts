@@ -46,7 +46,7 @@ async function run(input: DeliverInput, attempt: number, willRetry: boolean) {
       { to: input.recipient, idempotencyKey: `dispatch:${input.dispatchId}` },
     );
     // Uncertain is shown as uncertain and never retried here: a retry could deliver it twice.
-    if (MailUncertain.is(sent)) await reporter.report({ kind: 'mail.uncertain', detail: sent.data.detail ?? sent.message });
+    if (MailUncertain.is(sent)) await reporter.report({ kind: 'mail.uncertain', detail: sent.data.detail });
     else if (MailRejected.is(sent)) {
       await reporter.report({
         kind: 'mail.rejected',

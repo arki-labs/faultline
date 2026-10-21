@@ -7,6 +7,7 @@
     "./ai/failures": "./src/ai/failures.ts",
     "./api": "./src/api.ts",
     "./app": "./src/app.ts",
+    "./chaos": "./src/chaos.ts",
     "./env": "./src/env.ts",
     "./hooks": "./src/hooks/index.ts",
     "./protocol": "./src/protocol.ts",

@@ -42,7 +42,7 @@ async function newDispatch(chaos: DeliverInput['chaos']): Promise<DeliverInput> 
     chaos,
   };
   const { dispatchId: id, ...rest } = input;
-  orThrow(await journal.run(started.services.db, queueDispatch, { id, ...rest }, { actor: 'web' }));
+  orThrow(await journal.run(started.services.db, queueDispatch, { id, visitorId: 'v_test', ...rest }, { actor: 'web' }));
   return input;
 }
 
@@ -100,7 +100,7 @@ describe('a duplicate webhook', () => {
     const second = orThrow(await step.send(input));
     expect(first.replayed).toBe(false);
     expect(second.replayed).toBe(true);
-    const inbox = await partnerInbox(started.services.db);
+    const inbox = await partnerInbox(started.services.db, 'v_test');
     expect(inbox.filter(row => row.dispatchId === input.dispatchId)).toHaveLength(1);
   });
 });
@@ -128,10 +128,10 @@ describe('an uncertain mail', () => {
     expect(MailUncertain.is(sent)).toBe(true);
     const reporter = createReporter(input.dispatchId);
     await reporter.report({ kind: 'mail.uncertain', detail: 'http.request_timeout' });
-    expect((await findDispatch(started.services.db, input.dispatchId))?.mailStatus).toBe('uncertain');
+    expect((await findDispatch(started.services.db, input.dispatchId, 'v_test'))?.mailStatus).toBe('uncertain');
 
     await reconcileUncertainMail(started.services.db);
-    const after = await findDispatch(started.services.db, input.dispatchId);
+    const after = await findDispatch(started.services.db, input.dispatchId, 'v_test');
     // The provider had it all along: the mail went out once.
     expect(after?.mailStatus).toBe('sent');
     expect(await types(input.dispatchId)).toContain('MailReconciled');

@@ -27,7 +27,9 @@ export const dispatchRouter = {
   send: publicProcedure.input(sendInput).handler(async ({ context, input }) => {
     const id = `dsp_${randomUUID().replaceAll('-', '').slice(0, 20)}`;
     // A fresh id that already exists is a bug, not an outcome.
-    orThrow(await journal.run(context.db, queueDispatch, { id, ...input }, { actor: 'web' }));
+    orThrow(
+      await journal.run(context.db, queueDispatch, { id, visitorId: context.visitorId, ...input }, { actor: 'web' }),
+    );
     const job = await context.supervisor.enqueue({ dispatchId: id, ...input });
     if (isFailure(job)) {
       orThrow(await journal.run(context.db, markNotQueued, { id, reason: job.message }, { actor: 'web' }));
@@ -36,28 +38,29 @@ export const dispatchRouter = {
     return { id, queued: true as const, jobId: job.jobId };
   }),
 
-  list: publicProcedure.handler(({ context }) => listDispatches(context.db)),
+  /** Only the caller's dispatches. */
+  list: publicProcedure.handler(({ context }) => listDispatches(context.db, context.visitorId)),
 
-  /** One dispatch and its whole journal history. */
+  /** One of the caller's dispatches and its whole journal history. Another visitor's is "not found". */
   get: publicProcedure
     .errors(errorMap(DispatchNotFound))
     .input(z.object({ id: z.string().min(1) }))
     .handler(async ({ context, input, errors }) => {
-      const row = await findDispatch(context.db, input.id);
+      const row = await findDispatch(context.db, input.id, context.visitorId);
       const found = row ?? DispatchNotFound({ id: input.id });
       const dispatch = orThrowRpc(found, errors);
       return { dispatch, events: await dispatchEvents(context.db, input.id) };
     }),
 
-  /** The journal: the newest events of every entity. */
+  /** The journal, as far as the caller may see it: their dispatches and the shared worker. */
   timeline: publicProcedure
     .input(z.object({ limit: z.int().min(1).max(500).default(120) }))
-    .handler(({ context, input }) => recentEvents(context.db, input.limit)),
+    .handler(({ context, input }) => recentEvents(context.db, context.visitorId, input.limit)),
 
-  /** What the outside world received: the partner's inbox and the provider's outbox. */
+  /** What the outside world received for the caller's dispatches. */
   outside: publicProcedure.handler(async ({ context }) => ({
-    inbox: await partnerInbox(context.db),
-    mail: await providerOutbox(context.db),
+    inbox: await partnerInbox(context.db, context.visitorId),
+    mail: await providerOutbox(context.db, context.visitorId),
   })),
 
   /** Run the reconcile schedule now instead of waiting for its next tick. */

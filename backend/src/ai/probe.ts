@@ -51,7 +51,10 @@ export function probeProvider(): Promise<AiSettings | AiProviderMissing> {
             ? settings
             : AiProviderMissing({ ...settings, problem: 'missing_key' });
       span.setAttribute('ai.ready', !isFailure(result));
-      if (isFailure(result)) span.setStatus({ code: SpanStatusCode.ERROR, message: result.message });
+      if (isFailure(result)) {
+        span.setAttribute('failure.code', result.code);
+        span.setStatus({ code: SpanStatusCode.ERROR, message: result.message });
+      }
       span.end();
       return result;
     },

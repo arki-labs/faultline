@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { getLogger } from '@arki/log';
@@ -28,6 +28,13 @@ import {
 
 const log = getLogger('faultline:hooks');
 
+const digest = (value: string) => createHash('sha256').update(value).digest();
+
+/** Constant-time compare. Hashing first gives both sides the same length. */
+export function sameSecret(given: string, expected: string): boolean {
+  return timingSafeEqual(digest(given), digest(expected));
+}
+
 /** How long a "hung" fake endpoint keeps the caller waiting. Longer than any caller's timeout. */
 const HANG_MS = 6_000;
 
@@ -48,7 +55,7 @@ export function hooksEngine(db: Database) {
   const scheme = standardWebhooks({ secrets: [env.PARTNER_WEBHOOK_SECRET] });
 
   const worker = routes().bind(workerReportRoute, async ({ headers, body }) => {
-    if (headers[WORKER_SECRET_HEADER] !== env.WORKER_SECRET) return WorkerUnauthorized();
+    if (!sameSecret(headers[WORKER_SECRET_HEADER], env.WORKER_SECRET)) return WorkerUnauthorized();
     const { value, replayed } = await withReplayProbe(() =>
       journal.run(
         db,

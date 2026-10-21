@@ -13,9 +13,10 @@ import { memoryStore } from '@arki/lock/memory';
 
 import type { Database } from '../../db';
 import type { DeliverInput } from '../../protocol';
-import { env } from '../../env';
+import { chaosControlsEnabled, env, requireSecrets } from '../../env';
 import { enqueueDelivery, workerHealth } from '../../protocol';
 import { journal, recordWorker } from '../dispatch/journal';
+import { createChaosGate } from './chaos-gate';
 
 const log = getLogger('faultline:supervisor');
 
@@ -115,7 +116,7 @@ export class WorkerSupervisor {
     return this.locks.mutex('lifecycle').tryRun(async () => {
       const child = this.child;
       if (child?.pid === undefined) return WorkerNotRunning();
-      const exited = new Promise<void>(resolve => child.once('exit', () => resolve()));
+      const exited = new Promise<void>(resolve => child.once('exit', () => { resolve(); }));
       await this.record({ event: 'signalled', pid: child.pid, signal: 'SIGTERM' });
       child.kill('SIGTERM');
       await exited;
@@ -135,14 +136,22 @@ export class WorkerSupervisor {
 }
 
 /**
- * The supervisor as a DOT plugin: `start` spawns the worker (unless
+ * The supervisor as a DOT plugin: `boot` checks the secrets, `start` spawns the worker (unless
  * `WORKER_AUTOSTART=false`), `stop` drains it. On a Vite hot update the old
  * app stops first, so two workers never share the queue folder.
  */
 export const workerSupervisor = plugin({
   name: 'worker-supervisor',
   needs: { db: service<Database>() },
-  provides: { supervisor: ({ db }) => new WorkerSupervisor(db) },
+  provides: {
+    supervisor: ({ db }) => new WorkerSupervisor(db),
+    chaosGate: () => createChaosGate({ enabled: chaosControlsEnabled(), windowMs: env.CHAOS_CONTROL_WINDOW_MS }),
+  },
+  // A production server with a missing or public default secret refuses to boot.
+  boot: () => {
+    requireSecrets();
+    return undefined;
+  },
   start: async ({ supervisor }) => {
     if (!env.WORKER_AUTOSTART) return;
     const started = await supervisor.start();

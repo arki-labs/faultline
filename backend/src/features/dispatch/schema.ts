@@ -22,6 +22,8 @@ export const WEBHOOK_STATUSES = ['pending', 'delivered', 'refused', 'failed'] as
  */
 export const Dispatch = schema.table('dispatches', {
   id: varchar('id', { length: 64 }).primaryKey(),
+  /** The visitor who sent it. Every read is filtered by it: a visitor sees only their own dispatches. */
+  visitorId: varchar('visitor_id', { length: 64 }).notNull(),
   title: text('title').notNull(),
   recipient: text('recipient').notNull(),
   body: text('body').notNull(),

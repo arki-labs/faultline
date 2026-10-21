@@ -6,7 +6,7 @@ export const migrations: readonly MigrationMeta[] = [
   {
     "sql": [
       "CREATE SCHEMA \"faultline\";\n",
-      "\nCREATE TABLE \"faultline\".\"dispatches\" (\n\t\"id\" varchar(64) PRIMARY KEY,\n\t\"title\" text NOT NULL,\n\t\"recipient\" text NOT NULL,\n\t\"body\" text NOT NULL,\n\t\"chaos\" jsonb NOT NULL,\n\t\"status\" text NOT NULL,\n\t\"mail_status\" text NOT NULL,\n\t\"webhook_status\" text NOT NULL,\n\t\"attempts\" integer DEFAULT 0 NOT NULL,\n\t\"open_attempt\" integer,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"version\" integer DEFAULT 0 NOT NULL\n);\n",
+      "\nCREATE TABLE \"faultline\".\"dispatches\" (\n\t\"id\" varchar(64) PRIMARY KEY,\n\t\"visitor_id\" varchar(64) NOT NULL,\n\t\"title\" text NOT NULL,\n\t\"recipient\" text NOT NULL,\n\t\"body\" text NOT NULL,\n\t\"chaos\" jsonb NOT NULL,\n\t\"status\" text NOT NULL,\n\t\"mail_status\" text NOT NULL,\n\t\"webhook_status\" text NOT NULL,\n\t\"attempts\" integer DEFAULT 0 NOT NULL,\n\t\"open_attempt\" integer,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"version\" integer DEFAULT 0 NOT NULL\n);\n",
       "\nCREATE TABLE \"faultline\".\"partner_inbox\" (\n\t\"id\" varchar(128) PRIMARY KEY,\n\t\"dispatch_id\" varchar(64) NOT NULL,\n\t\"title\" text NOT NULL,\n\t\"received_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"version\" integer DEFAULT 0 NOT NULL\n);\n",
       "\nCREATE TABLE \"faultline\".\"provider_mail\" (\n\t\"id\" varchar(64) PRIMARY KEY,\n\t\"idempotency_key\" varchar(128) NOT NULL UNIQUE,\n\t\"to\" text NOT NULL,\n\t\"subject\" text NOT NULL,\n\t\"text\" text NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL\n);\n",
       "\nCREATE TABLE \"faultline\".\"workers\" (\n\t\"id\" varchar(32) PRIMARY KEY,\n\t\"state\" text NOT NULL,\n\t\"pid\" integer,\n\t\"version\" integer DEFAULT 0 NOT NULL\n);\n",
@@ -40,8 +40,8 @@ export const migrations: readonly MigrationMeta[] = [
       "\nALTER TABLE \"faultline\".\"workflow_steps\" ADD CONSTRAINT \"workflow_steps_run_id_workflow_runs_id_fkey\" FOREIGN KEY (\"run_id\") REFERENCES \"faultline\".\"workflow_runs\"(\"id\") ON DELETE CASCADE;"
     ],
     "bps": true,
-    "folderMillis": 1792576821000,
-    "hash": "3f9c551a74ac0053d4f3490c877cf81497c6322eeaf19ab43abb3b37907afc2a",
-    "name": "20261021100021_black_starjammers"
+    "folderMillis": 1792577310000,
+    "hash": "0905ab5c1ee751e7768070ef1f996f82231995d7f4d393034ee0730c1200ac43",
+    "name": "20261021100830_watery_blade"
   }
 ];

@@ -4,7 +4,7 @@ import '@faultline/backend/xray/register';
 import { propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import handler from '@tanstack/react-start/server-entry';
 
-import { resolveVisitor, visitorCookie, withVisitor } from '@faultline/backend/xray';
+import { resolveVisitor, SYSTEM_VISITOR, visitorCookie, withVisitor } from '@faultline/backend/xray';
 
 const tracer = trace.getTracer('@faultline/web');
 
@@ -31,7 +31,12 @@ export default {
     const url = new URL(request.url);
     if (isQuiet(url.pathname)) return handler.fetch(request);
 
-    const { visitorId, isNew } = resolveVisitor(request.headers);
+    // Worker reports, partner webhooks and provider calls belong to no visitor:
+    // they are background work, shown to everyone as `system`.
+    const background = url.pathname.startsWith('/api/hooks/');
+    const { visitorId, isNew } = background
+      ? { visitorId: SYSTEM_VISITOR, isNew: false }
+      : resolveVisitor(request.headers);
     const parent = propagation.extract(ROOT_CONTEXT, Object.fromEntries(request.headers));
 
     const response = await withVisitor(

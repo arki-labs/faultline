@@ -7,4 +7,4 @@ export const appRouter = composeRouter(features);
 export type AppRouter = typeof appRouter;
 
 export { createRpcContext } from './core/context';
-export type { CreateRpcContextInput, RpcContext, StartedApp } from './core/context';
+export type { CreateRpcContextInput, RpcContext, RunningApp, StartedApp } from './core/context';

@@ -35,6 +35,8 @@ const tracingMiddleware = o.middleware(({ next, path }) => {
         span.setStatus({ code: SpanStatusCode.OK });
         return result;
       } catch (error) {
+        // A declared oRPC error is an expected outcome: its code is safe to show in the X-ray.
+        if (error instanceof ORPCError) span.setAttribute('failure.code', String(error.code));
         span.setStatus({ code: SpanStatusCode.ERROR, message: error instanceof Error ? error.message : String(error) });
         if (error instanceof Error) span.recordException(error);
         throw error;

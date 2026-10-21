@@ -34,5 +34,5 @@ export default defineConfig({
     // runtime (the production image keeps node_modules, as the arki apps do).
     external: ['@electric-sql/pglite'],
   },
-  build: { rollupOptions: { external: ['bun'] } },
+  build: { rolldownOptions: { external: ['bun'] } },
 });

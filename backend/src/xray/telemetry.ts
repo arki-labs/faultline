@@ -34,7 +34,7 @@ export function startXrayTelemetry(): XrayStore {
       [ATTR_SERVICE_VERSION]: env.APP_VERSION,
       'deployment.environment.name': env.NODE_ENV,
     }),
-    spanProcessors: [new XraySpanProcessor(store)],
+    spanProcessors: [new XraySpanProcessor(store, { exposeErrors: env.NODE_ENV === 'development' })],
   });
   provider.register({ contextManager: new AsyncLocalStorageContextManager() });
   startAiTelemetry();

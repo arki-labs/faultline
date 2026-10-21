@@ -59,7 +59,10 @@ export async function generateStructured<S extends z.ZodType>(request: GenerateR
           }),
         cause => AiGenerationFailed({ provider, model, reason: reasonOf(cause) }),
       );
-      if (AiGenerationFailed.is(output)) span.setStatus({ code: SpanStatusCode.ERROR, message: output.message });
+      if (AiGenerationFailed.is(output)) {
+        span.setAttribute('failure.code', output.code);
+        span.setStatus({ code: SpanStatusCode.ERROR, message: output.message });
+      }
       span.end();
       return output;
     },

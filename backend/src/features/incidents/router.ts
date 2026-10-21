@@ -6,7 +6,7 @@ import { errorMap, orThrowRpc } from '@arki/failure/orpc';
 import { AiGenerationFailed, AiProviderMissing } from '../../ai/failures';
 import { probeProvider } from '../../ai/probe';
 import { publicProcedure } from '../../core/orpc';
-import { dispatchEvents } from '../dispatch/read';
+import { dispatchEvents, findDispatch } from '../dispatch/read';
 import { DispatchNotFound } from '../dispatch/router';
 import { draftIncidentTimeline, explainIncident } from './incident';
 
@@ -26,8 +26,9 @@ export const incidentsRouter = {
     .errors(aiErrors)
     .input(byDispatch)
     .handler(async ({ context, input, errors, signal }) => {
-      const events = await dispatchEvents(context.db, input.dispatchId);
-      if (events.length === 0) return orThrowRpc(DispatchNotFound({ id: input.dispatchId }), errors);
+      const own = await findDispatch(context.db, input.dispatchId, context.visitorId);
+      if (!own) return orThrowRpc(DispatchNotFound({ id: input.dispatchId }), errors);
+      const events = await dispatchEvents(context.db, own.id);
       return orThrowRpc(await explainIncident(events, signal), errors);
     }),
 
@@ -36,8 +37,9 @@ export const incidentsRouter = {
     .errors(aiErrors)
     .input(byDispatch)
     .handler(async ({ context, input, errors, signal }) => {
-      const events = await dispatchEvents(context.db, input.dispatchId);
-      if (events.length === 0) return orThrowRpc(DispatchNotFound({ id: input.dispatchId }), errors);
+      const own = await findDispatch(context.db, input.dispatchId, context.visitorId);
+      if (!own) return orThrowRpc(DispatchNotFound({ id: input.dispatchId }), errors);
+      const events = await dispatchEvents(context.db, own.id);
       return orThrowRpc(await draftIncidentTimeline(events, signal), errors);
     }),
 };

@@ -2,6 +2,7 @@ CREATE SCHEMA "faultline";
 --> statement-breakpoint
 CREATE TABLE "faultline"."dispatches" (
 	"id" varchar(64) PRIMARY KEY,
+	"visitor_id" varchar(64) NOT NULL,
 	"title" text NOT NULL,
 	"recipient" text NOT NULL,
 	"body" text NOT NULL,

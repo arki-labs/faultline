@@ -4,10 +4,29 @@ import { defineEnv } from '@arki/env/core';
 import { AI_PROVIDERS } from './ai/providers';
 
 /** `true`/`false`/`1`/`0` from the environment. */
-const flag = z
-  .enum(['true', 'false', '1', '0'])
-  .default('true')
-  .transform(value => value === 'true' || value === '1');
+const flagValues = z.enum(['true', 'false', '1', '0']);
+const flag = flagValues.default('true').transform(value => value === 'true' || value === '1');
+const optionalFlag = flagValues.optional().transform(value => (value === undefined ? undefined : value === 'true' || value === '1'));
+
+/** Dev defaults, so `bun dev` needs no setup. They are public: production refuses them. */
+export const DEV_WORKER_SECRET = 'faultline-local-worker-secret';
+export const DEV_PARTNER_WEBHOOK_SECRET = 'whsec_ZmF1bHRsaW5lLWRlbW8tc2VjcmV0LTMyLWJ5dGVzISE=';
+
+// #region secret-field
+/**
+ * A secret with a dev default. Under `NODE_ENV=production` it must be set,
+ * and not to the dev default: this repo is public, so the default is too.
+ */
+export function secretField(devDefault: string, nodeEnv: () => string | undefined = () => process.env.NODE_ENV) {
+  return z
+    .string()
+    .min(16)
+    .default(devDefault)
+    .refine(value => nodeEnv() !== 'production' || value !== devDefault, {
+      message: 'must be set to a real secret in production (the dev default is public)',
+    });
+}
+// #endregion secret-field
 
 /**
  * Environment of both processes: the web server and the worker it spawns.
@@ -34,11 +53,18 @@ export const env = defineEnv({
     /** Start the worker with the web server. */
     WORKER_AUTOSTART: flag,
     /** Shared between the web server and its worker: the worker sends it with each report. */
-    WORKER_SECRET: z.string().min(16).default('faultline-local-worker-secret'),
+    WORKER_SECRET: secretField(DEV_WORKER_SECRET),
     /** Where the worker finds the web server (reports, the partner endpoint, the mail provider). */
     WEB_ORIGIN: z.url().default('http://127.0.0.1:3500'),
     /** Standard Webhooks secret the worker signs with and the partner endpoint verifies. */
-    PARTNER_WEBHOOK_SECRET: z.string().min(1).default('whsec_ZmF1bHRsaW5lLWRlbW8tc2VjcmV0LTMyLWJ5dGVzISE='),
+    PARTNER_WEBHOOK_SECRET: secretField(DEV_PARTNER_WEBHOOK_SECRET),
+    /**
+     * Kill, stop and start the worker from the browser. On by default outside
+     * production, off by default in production: one worker serves every visitor.
+     */
+    FAULTLINE_CHAOS: optionalFlag,
+    /** Per visitor: at most one worker control (kill, stop, start) in this window. */
+    CHAOS_CONTROL_WINDOW_MS: z.coerce.number().int().nonnegative().default(3_000),
     /** Which model provider the incident tools call. Local first: `openai` only when set. */
     LLM_PROVIDER: z.enum(AI_PROVIDERS).default('ollama'),
     /** Model id; defaults per provider (see `ai/providers.ts`). */
@@ -50,3 +76,13 @@ export const env = defineEnv({
     skipValidation: process.env.npm_lifecycle_event === 'lint',
   },
 });
+
+/** Read both secrets now, so a production server with a missing or default secret refuses to boot. */
+export function requireSecrets(): void {
+  if (env.WORKER_SECRET === '' || env.PARTNER_WEBHOOK_SECRET === '') throw new Error('empty secret');
+}
+
+/** Are the process controls (kill, stop, start) open to visitors? */
+export function chaosControlsEnabled(): boolean {
+  return env.FAULTLINE_CHAOS ?? env.NODE_ENV !== 'production';
+}

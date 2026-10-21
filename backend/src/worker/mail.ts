@@ -38,7 +38,7 @@ export function providerTransport(fault: EndpointFault | undefined): MailTranspo
       const result = await send(
         {
           headers: { 'idempotency-key': key, ...(fault ? { [CHAOS_HEADER]: fault } : {}) },
-          body: { from: message.from, to, subject: message.subject, text: message.text ?? '' },
+          body: { from: message.from, to, subject: message.subject, text: message.text },
         },
         options.signal ? { signal: options.signal } : {},
       );

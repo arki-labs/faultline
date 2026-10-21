@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "a80c6816-5a31-4390-9b6d-1aa6b630fa44",
+  "id": "1b3bb425-411b-4a5b-a0e7-2fd78d93cbb5",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -103,6 +103,19 @@
       "generated": null,
       "identity": null,
       "name": "id",
+      "entityType": "columns",
+      "schema": "faultline",
+      "table": "dispatches"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "visitor_id",
       "entityType": "columns",
       "schema": "faultline",
       "table": "dispatches"

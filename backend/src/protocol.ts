@@ -4,6 +4,9 @@ import { defineFailure } from '@arki/failure';
 import { optional, route } from '@arki/http';
 import { WEBHOOK_FAILURES } from '@arki/http/webhooks';
 
+import type { ChaosFlag } from './chaos';
+import { CHAOS_FLAGS } from './chaos';
+
 /**
  * What the web server, its worker and the fake outside world (partner
  * endpoint, mail provider) say to each other. Plain contracts and schemas:
@@ -14,23 +17,9 @@ import { WEBHOOK_FAILURES } from '@arki/http/webhooks';
 // Chaos
 // ---------------------------------------------------------------------------
 
-/**
- * Faults the chaos panel can arm for the next document. They are copied into
- * the job input, so a recovered job replays the same faults. Every fault is
- * injected by demo code (the worker or the fake endpoints), never by a package.
- */
-export const CHAOS_FLAGS = [
-  'slowJob',
-  'duplicateWebhook',
-  'partnerBusy',
-  'partnerRefuses',
-  'workerThrows',
-  'webhookTimeout',
-  'mailRejected',
-  'mailUncertain',
-] as const;
 export const chaosFlagSchema = z.enum(CHAOS_FLAGS);
-export type ChaosFlag = z.infer<typeof chaosFlagSchema>;
+export { CHAOS_FLAGS };
+export type { ChaosFlag };
 
 /** What a fake endpoint is told to do, in the `x-faultline-chaos` header. */
 export const CHAOS_HEADER = 'x-faultline-chaos';

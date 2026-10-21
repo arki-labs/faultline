@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@arki/design-systems": "link:@arki/design-systems",
+    "@arki/dot": "link:@arki/dot",
     "@arki/failure": "link:@arki/failure",
     "@arki/theme": "link:@arki/theme",
     "@arki/ui": "link:@arki/ui",

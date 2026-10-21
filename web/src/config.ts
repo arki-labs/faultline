@@ -1,7 +1,6 @@
 export const site = {
   name: 'Faultline',
-  tagline: 'A brand brief becomes a shoppable launch. Watch the framework do it.',
+  tagline: 'Break the delivery on purpose. Watch the journal and the backoff put it back.',
   description:
-    'The flagship @arki demo: AI-assisted product launches, a real storefront, and an X-ray rail that shows every DOT plugin, query and job behind each click.',
-  brand: 'Fathom Goods',
+    'An @arki demo: a document-dispatch service with a chaos panel. Kill the worker, duplicate a webhook, make a mail uncertain, and see what the code does about it.',
 } as const;

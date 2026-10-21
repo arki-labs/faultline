@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { and, desc, eq } from '@arki/db/orm';
+import { and, desc, eq, inArray, or } from '@arki/db/orm';
 
 import type { Database } from '../../db';
 import { ACTORS } from '../../journal/journal';
@@ -35,13 +35,26 @@ function toTimelineEvent(row: typeof journalEvents.$inferSelect): TimelineEvent 
   };
 }
 
-/** The newest events of every entity, newest first. */
-export async function recentEvents(db: Database, limit: number): Promise<TimelineEvent[]> {
-  const rows = await db.select().from(journalEvents).orderBy(desc(journalEvents.seq)).limit(limit);
+const ownDispatchIds = (db: Database, visitorId: string) =>
+  db.select({ id: Dispatch.id }).from(Dispatch).where(eq(Dispatch.visitorId, visitorId));
+
+/** The newest events a visitor may see, newest first: their dispatches' events and the shared worker's. */
+export async function recentEvents(db: Database, visitorId: string, limit: number): Promise<TimelineEvent[]> {
+  const rows = await db
+    .select()
+    .from(journalEvents)
+    .where(
+      or(
+        eq(journalEvents.kind, 'worker'),
+        and(eq(journalEvents.kind, 'dispatch'), inArray(journalEvents.entityId, ownDispatchIds(db, visitorId))),
+      ),
+    )
+    .orderBy(desc(journalEvents.seq))
+    .limit(limit);
   return rows.map(toTimelineEvent);
 }
 
-/** Every event of one dispatch, oldest first. */
+/** Every event of one dispatch, oldest first. Check the dispatch is the caller's first (`findDispatch`). */
 export async function dispatchEvents(db: Database, dispatchId: string): Promise<TimelineEvent[]> {
   const rows = await db
     .select()
@@ -51,13 +64,22 @@ export async function dispatchEvents(db: Database, dispatchId: string): Promise<
   return rows.map(toTimelineEvent);
 }
 
-export async function findDispatch(db: Database, id: string) {
-  const [row] = await db.select().from(Dispatch).where(eq(Dispatch.id, id));
+/** One dispatch, only when `visitorId` sent it. */
+export async function findDispatch(db: Database, id: string, visitorId: string) {
+  const [row] = await db
+    .select()
+    .from(Dispatch)
+    .where(and(eq(Dispatch.id, id), eq(Dispatch.visitorId, visitorId)));
   return row;
 }
 
-export function listDispatches(db: Database, limit = 20) {
-  return db.select().from(Dispatch).orderBy(desc(Dispatch.createdAt)).limit(limit);
+export function listDispatches(db: Database, visitorId: string, limit = 20) {
+  return db
+    .select()
+    .from(Dispatch)
+    .where(eq(Dispatch.visitorId, visitorId))
+    .orderBy(desc(Dispatch.createdAt))
+    .limit(limit);
 }
 
 export async function workerRow(db: Database) {
@@ -65,10 +87,24 @@ export async function workerRow(db: Database) {
   return row ?? { id: 'worker', state: 'stopped' as const, pid: null, version: 0 };
 }
 
-export function partnerInbox(db: Database) {
-  return db.select().from(PartnerInbox).orderBy(desc(PartnerInbox.receivedAt)).limit(20);
+/** What the partner received for this visitor's dispatches. */
+export function partnerInbox(db: Database, visitorId: string) {
+  return db
+    .select()
+    .from(PartnerInbox)
+    .where(inArray(PartnerInbox.dispatchId, ownDispatchIds(db, visitorId)))
+    .orderBy(desc(PartnerInbox.receivedAt))
+    .limit(20);
 }
 
-export function providerOutbox(db: Database) {
-  return db.select().from(ProviderMail).orderBy(desc(ProviderMail.createdAt)).limit(20);
+/** What the mail provider took for this visitor's dispatches (keyed `dispatch:<id>`). */
+export async function providerOutbox(db: Database, visitorId: string) {
+  const ids = await ownDispatchIds(db, visitorId);
+  if (ids.length === 0) return [];
+  return db
+    .select()
+    .from(ProviderMail)
+    .where(inArray(ProviderMail.idempotencyKey, ids.map(({ id }) => `dispatch:${id}`)))
+    .orderBy(desc(ProviderMail.createdAt))
+    .limit(20);
 }

@@ -4,6 +4,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { appRouter, createRpcContext } from '@faultline/backend/api';
 import { getVisitor, resolveVisitor } from '@faultline/backend/xray';
 
+import { startedApp } from '~/server/app-runtime';
+
 const handler = new RPCHandler(appRouter);
 
 /**
@@ -12,7 +14,7 @@ const handler = new RPCHandler(appRouter);
  */
 async function handle(request: Request): Promise<Response> {
   const visitorId = getVisitor() ?? resolveVisitor(request.headers).visitorId;
-  const context = await createRpcContext({ headers: request.headers, visitorId });
+  const context = createRpcContext(await startedApp(), { headers: request.headers, visitorId });
   const { matched, response } = await handler.handle(request, { prefix: '/api/orpc', context });
   return matched ? response : new Response('Not found', { status: 404 });
 }

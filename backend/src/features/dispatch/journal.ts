@@ -17,7 +17,13 @@ const tracer = trace.getTracer('@faultline/backend');
 
 export const DispatchQueued = j.event(
   'DispatchQueued',
-  z.object({ title: z.string(), recipient: z.string(), body: z.string(), chaos: z.array(chaosFlagSchema) }),
+  z.object({
+    visitorId: z.string(),
+    title: z.string(),
+    recipient: z.string(),
+    body: z.string(),
+    chaos: z.array(chaosFlagSchema),
+  }),
 );
 export const DispatchNotQueued = j.event('DispatchNotQueued', z.object({ reason: z.string() }));
 export const AttemptStarted = j.event('AttemptStarted', z.object({ attempt: z.int(), pid: z.int() }));
@@ -76,6 +82,7 @@ export const PartnerEventReceived = j.event(
 export const dispatch = j
   .entity('dispatch', Dispatch)
   .create(DispatchQueued, e => ({
+    visitorId: e.data.visitorId,
     title: e.data.title,
     recipient: e.data.recipient,
     body: e.data.body,
@@ -125,6 +132,7 @@ export const queueDispatch = j.command(
   'queueDispatch',
   z.object({
     id: z.string().min(1),
+    visitorId: z.string().min(1),
     title: z.string(),
     recipient: z.string(),
     body: z.string(),
@@ -135,7 +143,15 @@ export const queueDispatch = j.command(
     return write(dispatch, input.id, row =>
       row
         ? CommandConflict({ detail: `Dispatch ${input.id} exists` })
-        : [DispatchQueued({ title: input.title, recipient: input.recipient, body: input.body, chaos: input.chaos })],
+        : [
+            DispatchQueued({
+              visitorId: input.visitorId,
+              title: input.title,
+              recipient: input.recipient,
+              body: input.body,
+              chaos: input.chaos,
+            }),
+          ],
     );
   },
 );

@@ -7,9 +7,9 @@ export function NotFound() {
   return (
     <div className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
       <p className="font-serif text-6xl">404</p>
-      <p className="text-muted-foreground">That page is not in this drop.</p>
+      <p className="text-muted-foreground">That page does not exist.</p>
       <Button variant="outline" asChild>
-        <Link to="/">Back to the studio</Link>
+        <Link to="/">Back to the console</Link>
       </Button>
     </div>
   );

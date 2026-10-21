@@ -53,7 +53,36 @@ function sanitize(attributes: Readonly<Record<string, unknown>>): XrayAttributes
   return out;
 }
 
-function toXraySpan(span: ReadableSpan): XraySpan {
+export type XrayProcessorOptions = {
+  /**
+   * Send raw error messages and stack traces to the browser. Development only:
+   * elsewhere they can leak paths, SQL and internals to any visitor.
+   */
+  readonly exposeErrors: boolean;
+};
+
+// #region hide-errors
+/**
+ * Outside development, an exception event keeps its type and loses its
+ * message and stack, and an error status shows the failure code the app set
+ * (`failure.code`), or `unexpected_error`, instead of the raw message.
+ */
+function hideErrorDetails(event: { name: string; attributes: XrayAttributes }): XrayAttributes {
+  if (event.name !== 'exception') return event.attributes;
+  const { 'exception.stacktrace': _stack, 'exception.message': _message, ...rest } = event.attributes;
+  const type = rest['exception.type'];
+  return { ...rest, 'exception.message': typeof type === 'string' ? type : 'Error' };
+}
+
+function statusMessageFor(span: ReadableSpan, attributes: XrayAttributes, exposeErrors: boolean): string | undefined {
+  if (!span.status.message) return undefined;
+  if (exposeErrors) return clip(span.status.message);
+  const code = attributes['failure.code'];
+  return typeof code === 'string' ? code : 'unexpected_error';
+}
+// #endregion hide-errors
+
+export function toXraySpan(span: ReadableSpan, { exposeErrors }: XrayProcessorOptions): XraySpan {
   const ctx = span.spanContext();
   const attributes = sanitize(span.attributes);
   const scope = span.instrumentationScope.name;
@@ -63,7 +92,8 @@ function toXraySpan(span: ReadableSpan): XraySpan {
   const endMs = hrToMs(span.endTime);
 
   const events: XrayEvent[] = span.events.map(event => {
-    const eventAttributes = sanitize(event.attributes ?? {});
+    const sanitized = sanitize(event.attributes ?? {});
+    const eventAttributes = exposeErrors ? sanitized : hideErrorDetails({ name: event.name, attributes: sanitized });
     return {
       name: event.name,
       timeMs: hrToMs(event.time),
@@ -72,6 +102,7 @@ function toXraySpan(span: ReadableSpan): XraySpan {
     };
   });
 
+  const statusMessage = statusMessageFor(span, attributes, exposeErrors);
   const status: XraySpan['status'] =
     span.status.code === SpanStatusCode.ERROR ? 'error' : span.status.code === SpanStatusCode.OK ? 'ok' : 'unset';
 
@@ -85,7 +116,7 @@ function toXraySpan(span: ReadableSpan): XraySpan {
     endMs,
     durationMs: Math.max(0, endMs - startMs),
     status,
-    ...(span.status.message ? { statusMessage: clip(span.status.message) } : {}),
+    ...(statusMessage ? { statusMessage } : {}),
     pkg,
     ...(version ? { pkgVersion: version } : {}),
     scope,
@@ -104,7 +135,10 @@ function toXraySpan(span: ReadableSpan): XraySpan {
  * runs as `SYSTEM_VISITOR` so every visitor sees it.
  */
 export class XraySpanProcessor implements SpanProcessor {
-  constructor(private readonly store: XrayStore) {}
+  constructor(
+    private readonly store: XrayStore,
+    private readonly options: XrayProcessorOptions,
+  ) {}
 
   onStart(span: Span, parentContext: Context): void {
     const visitor = getVisitor(parentContext);
@@ -114,7 +148,7 @@ export class XraySpanProcessor implements SpanProcessor {
   onEnd(span: ReadableSpan): void {
     const visitor = span.attributes[VISITOR_ATTRIBUTE];
     if (typeof visitor !== 'string') return;
-    this.store.publish(toXraySpan(span), visitor);
+    this.store.publish(toXraySpan(span, this.options), visitor);
   }
 
   forceFlush(): Promise<void> {

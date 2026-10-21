@@ -11,6 +11,8 @@ export default defineConfig({
       NODE_ENV: 'test',
       WORKER_AUTOSTART: 'false',
       WEB_ORIGIN: 'http://127.0.0.1:3576',
+      // No worker listens here: a send in a test is recorded, then "not queued".
+      WORKER_PORT: '3574',
       LLM_PROVIDER: 'ollama',
       LLM_MODEL: 'fake-fault:1b',
       OLLAMA_BASE_URL: 'http://127.0.0.1:3579',
