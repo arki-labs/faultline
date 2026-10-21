@@ -1,0 +1,148 @@
+{
+  "ok": true,
+  "command": [
+    "doctor"
+  ],
+  "data": {
+    "snapshotVersion": 2,
+    "generatedAt": "2026-10-21T10:19:40.421Z",
+    "app": {
+      "name": "faultline",
+      "state": "booted"
+    },
+    "plugins": [
+      {
+        "plugin": "log",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "db-migrations",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "schedule",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "worker-supervisor",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "dispatch",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "workers",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "incidents",
+        "status": "ok",
+        "issues": []
+      }
+    ],
+    "actions": [],
+    "services": [
+      {
+        "service": "db",
+        "plugin": "db",
+        "status": "ok",
+        "issues": []
+      }
+    ],
+    "lifecycle": [
+      {
+        "plugin": "log",
+        "hook": "boot",
+        "state": "booted",
+        "order": 0,
+        "durationMs": 0.9524159999999995,
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "hook": "configure",
+        "state": "configured",
+        "order": 1,
+        "durationMs": 0.1764580000000251,
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "hook": "boot",
+        "state": "booted",
+        "order": 1,
+        "durationMs": 909.8593329999999,
+        "issues": []
+      },
+      {
+        "plugin": "db-migrations",
+        "hook": "boot",
+        "state": "booted",
+        "order": 2,
+        "durationMs": 33.19249999999988,
+        "issues": []
+      },
+      {
+        "plugin": "schedule",
+        "hook": "boot",
+        "state": "booted",
+        "order": 3,
+        "durationMs": 0.4780000000000655,
+        "issues": []
+      },
+      {
+        "plugin": "worker-supervisor",
+        "hook": "boot",
+        "state": "booted",
+        "order": 4,
+        "durationMs": 0.9289170000001832,
+        "issues": []
+      },
+      {
+        "plugin": "dispatch",
+        "hook": "boot",
+        "state": "booted",
+        "order": 5,
+        "durationMs": 0.06275000000005093,
+        "issues": []
+      },
+      {
+        "plugin": "workers",
+        "hook": "boot",
+        "state": "booted",
+        "order": 6,
+        "durationMs": 0.02854099999990467,
+        "issues": []
+      },
+      {
+        "plugin": "incidents",
+        "hook": "boot",
+        "state": "booted",
+        "order": 7,
+        "durationMs": 0.02366699999993216,
+        "issues": []
+      }
+    ],
+    "issues": [],
+    "status": "success"
+  },
+  "error": null,
+  "meta": {
+    "schema": "arki.cli/1",
+    "version": "0.7.0",
+    "durationMs": 1114,
+    "dryRun": false
+  }
+}

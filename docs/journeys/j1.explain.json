@@ -1,0 +1,173 @@
+{
+  "ok": true,
+  "command": [
+    "explain"
+  ],
+  "data": {
+    "manifestVersion": 2,
+    "app": {
+      "name": "faultline",
+      "version": "0.0.0"
+    },
+    "plugins": [
+      {
+        "name": "log",
+        "dependencies": [],
+        "provides": [
+          "logging"
+        ]
+      },
+      {
+        "name": "db",
+        "dependencies": [],
+        "provides": [
+          "db"
+        ]
+      },
+      {
+        "name": "db-migrations",
+        "dependencies": [
+          "db"
+        ],
+        "provides": [
+          "migrations"
+        ]
+      },
+      {
+        "name": "schedule",
+        "dependencies": [
+          "db"
+        ],
+        "provides": [
+          "scheduler"
+        ]
+      },
+      {
+        "name": "worker-supervisor",
+        "dependencies": [
+          "db"
+        ],
+        "provides": [
+          "supervisor",
+          "chaosGate"
+        ]
+      },
+      {
+        "name": "dispatch",
+        "role": "feature",
+        "dependencies": [],
+        "provides": [
+          "feature.dispatch"
+        ]
+      },
+      {
+        "name": "workers",
+        "role": "feature",
+        "dependencies": [],
+        "provides": [
+          "feature.workers"
+        ]
+      },
+      {
+        "name": "incidents",
+        "role": "feature",
+        "dependencies": [],
+        "provides": [
+          "feature.incidents"
+        ]
+      }
+    ],
+    "actions": [],
+    "services": [
+      {
+        "name": "db",
+        "plugin": "db",
+        "kind": "db"
+      }
+    ],
+    "lifecycle": [
+      {
+        "plugin": "log",
+        "hooks": [
+          "boot"
+        ]
+      },
+      {
+        "plugin": "db",
+        "hooks": [
+          "configure",
+          "boot",
+          "dispose"
+        ]
+      },
+      {
+        "plugin": "db-migrations",
+        "hooks": [
+          "boot"
+        ]
+      },
+      {
+        "plugin": "schedule",
+        "hooks": [
+          "boot",
+          "start",
+          "stop"
+        ]
+      },
+      {
+        "plugin": "worker-supervisor",
+        "hooks": [
+          "boot",
+          "start",
+          "stop"
+        ]
+      },
+      {
+        "plugin": "dispatch",
+        "hooks": [
+          "boot"
+        ]
+      },
+      {
+        "plugin": "workers",
+        "hooks": [
+          "boot"
+        ]
+      },
+      {
+        "plugin": "incidents",
+        "hooks": [
+          "boot"
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "db-migrations",
+        "to": "db",
+        "kind": "requires",
+        "key": "db"
+      },
+      {
+        "from": "schedule",
+        "to": "db",
+        "kind": "requires",
+        "key": "db"
+      },
+      {
+        "from": "worker-supervisor",
+        "to": "db",
+        "kind": "requires",
+        "key": "db"
+      }
+    ],
+    "projections": []
+  },
+  "error": null,
+  "meta": {
+    "schema": "arki.cli/1",
+    "version": "0.7.0",
+    "durationMs": 233,
+    "dryRun": false
+  }
+}
