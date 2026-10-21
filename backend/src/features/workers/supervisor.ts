@@ -1,15 +1,15 @@
 import { spawn } from 'node:child_process';
-import type { ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { ChildProcess } from 'node:child_process';
 import { z } from 'zod';
 
-import { getLogger } from '@arki/log';
 import { plugin, service } from '@arki/dot/plugin';
 import { defineFailure, isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
 import { createLocks } from '@arki/lock';
 import { memoryStore } from '@arki/lock/memory';
+import { getLogger } from '@arki/log';
 
 import type { Database } from '../../db';
 import type { DeliverInput } from '../../protocol';
@@ -116,7 +116,11 @@ export class WorkerSupervisor {
     return this.locks.mutex('lifecycle').tryRun(async () => {
       const child = this.child;
       if (child?.pid === undefined) return WorkerNotRunning();
-      const exited = new Promise<void>(resolve => child.once('exit', () => { resolve(); }));
+      const exited = new Promise<void>(resolve =>
+        child.once('exit', () => {
+          resolve();
+        }),
+      );
       await this.record({ event: 'signalled', pid: child.pid, signal: 'SIGTERM' });
       child.kill('SIGTERM');
       await exited;

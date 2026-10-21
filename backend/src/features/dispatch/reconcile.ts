@@ -1,13 +1,14 @@
 import { eq } from '@arki/db/orm';
-import { isFailure } from '@arki/failure';
 import { plugin, service } from '@arki/dot/plugin';
+import { isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
 import { defineSchedule } from '@arki/schedule';
 import { createScheduleRuntime } from '@arki/schedule/runtime';
 
 import type { Database } from '../../db';
+import { env } from '../../env';
 import { hooksEngine } from '../../hooks';
-import { providerLookupRoute } from '../../protocol';
+import { providerLookupRoute, WORKER_SECRET_HEADER } from '../../protocol';
 import { journal, reconcileMail } from './journal';
 import { Dispatch } from './schema';
 
@@ -26,7 +27,10 @@ export async function reconcileUncertainMail(db: Database): Promise<{ checked: n
   });
   const uncertain = await db.select({ id: Dispatch.id }).from(Dispatch).where(eq(Dispatch.mailStatus, 'uncertain'));
   for (const { id } of uncertain) {
-    const answer = await lookup({ params: { key: `dispatch:${id}` } });
+    const answer = await lookup({
+      params: { key: `dispatch:${id}` },
+      headers: { [WORKER_SECRET_HEADER]: env.WORKER_SECRET },
+    });
     if (isFailure(answer)) continue;
     await journal.run(
       db,

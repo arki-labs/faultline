@@ -37,7 +37,9 @@ describe('secrets', () => {
   it('refuse a missing or default secret in production', () => {
     expect(secretField(DEV_WORKER_SECRET, production).safeParse(undefined).success).toBe(false);
     expect(secretField(DEV_WORKER_SECRET, production).safeParse(DEV_WORKER_SECRET).success).toBe(false);
-    expect(secretField(DEV_PARTNER_WEBHOOK_SECRET, production).safeParse(DEV_PARTNER_WEBHOOK_SECRET).success).toBe(false);
+    expect(secretField(DEV_PARTNER_WEBHOOK_SECRET, production).safeParse(DEV_PARTNER_WEBHOOK_SECRET).success).toBe(
+      false,
+    );
     expect(secretField(DEV_WORKER_SECRET, production).safeParse('a-real-secret-from-coolify').success).toBe(true);
   });
 
@@ -60,6 +62,37 @@ describe('secrets', () => {
       }),
     );
     expect(response.status).toBe(401);
+  });
+});
+
+describe('the fake mail provider', () => {
+  // It stands for a service with an API key: a visitor must not read or fill its outbox.
+  const call = (path: string, init: RequestInit = {}) =>
+    hooksEngine(started.services.db).fetch(new Request(`http://faultline.internal${path}`, init));
+
+  it('refuses a lookup without the worker secret', async () => {
+    expect((await call('/api/hooks/provider/mail/dispatch:dsp_x')).status).toBe(401);
+    const wrong = await call('/api/hooks/provider/mail/dispatch:dsp_x', {
+      headers: { [WORKER_SECRET_HEADER]: 'guess' },
+    });
+    expect(wrong.status).toBe(401);
+  });
+
+  it('refuses a send without the worker secret, and stores nothing', async () => {
+    const response = await call('/api/hooks/provider/mail', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'idempotency-key': 'dispatch:dsp_forged',
+        [WORKER_SECRET_HEADER]: 'guess',
+      },
+      body: JSON.stringify({ from: 'x@example.com', to: 'y@example.com', subject: 'forged', text: 'forged' }),
+    });
+    expect(response.status).toBe(401);
+    const lookup = await call('/api/hooks/provider/mail/dispatch:dsp_forged', {
+      headers: { [WORKER_SECRET_HEADER]: DEV_WORKER_SECRET },
+    });
+    expect(await lookup.json()).toEqual({ found: false, id: null });
   });
 });
 

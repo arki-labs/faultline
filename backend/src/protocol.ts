@@ -84,7 +84,12 @@ export const reportSchema = z.discriminatedUnion('kind', [
     reasonKind: z.enum(RETRY_REASON_KINDS),
   }),
   z.object({ kind: z.literal('webhook.gave_up'), reason: z.string(), reasonKind: z.enum(RETRY_REASON_KINDS) }),
-  z.object({ kind: z.literal('webhook.delivered'), messageId: z.string(), copy: z.int().positive(), replayed: z.boolean() }),
+  z.object({
+    kind: z.literal('webhook.delivered'),
+    messageId: z.string(),
+    copy: z.int().positive(),
+    replayed: z.boolean(),
+  }),
   z.object({ kind: z.literal('webhook.refused'), code: z.string(), status: z.int() }),
   z.object({
     kind: z.literal('attempt.finished'),
@@ -113,7 +118,7 @@ export const DispatchUnknown = defineFailure('dispatch.unknown', {
 
 export const workerReportRoute = route.post('/api/hooks/worker/report', {
   id: 'hooks.worker.report',
-  headers: { [WORKER_SECRET_HEADER]: z.string() },
+  headers: { [WORKER_SECRET_HEADER]: optional(z.string()) },
   body: z.object({ reportId: z.uuid(), dispatchId: z.string().min(1), report: reportSchema }),
   output: z.object({ recorded: z.boolean() }),
   failures: [WorkerUnauthorized, DispatchUnknown],
@@ -151,7 +156,9 @@ export const partnerWebhookRoute = route.post('/api/hooks/partner/webhooks', {
 });
 
 // ---------------------------------------------------------------------------
-// The fake mail provider
+// The fake mail provider. It stands for a service with an API key: only the
+// worker (and the server's own reconcile step) may call it, with the shared
+// worker secret. A visitor can neither read nor write its outbox.
 // ---------------------------------------------------------------------------
 
 /** The provider refused the mail (a 422). `@arki/mail` maps it to `MailRejected`. */
@@ -162,14 +169,20 @@ export const ProviderRefused = defineFailure('provider.refused', {
 
 export const providerSendRoute = route.post('/api/hooks/provider/mail', {
   id: 'hooks.provider.send',
-  headers: { 'idempotency-key': z.string().min(1), [CHAOS_HEADER]: optional(endpointFaultSchema) },
+  headers: {
+    [WORKER_SECRET_HEADER]: optional(z.string()),
+    'idempotency-key': z.string().min(1),
+    [CHAOS_HEADER]: optional(endpointFaultSchema),
+  },
   body: z.object({ from: z.string(), to: z.string(), subject: z.string(), text: z.string() }),
   output: z.object({ id: z.string(), deduped: z.boolean() }),
-  failures: [ProviderRefused],
+  failures: [ProviderRefused, WorkerUnauthorized],
 });
 
 export const providerLookupRoute = route.get('/api/hooks/provider/mail/:key', {
   id: 'hooks.provider.lookup',
   params: { key: z.string().min(1) },
+  headers: { [WORKER_SECRET_HEADER]: optional(z.string()) },
   output: z.object({ found: z.boolean(), id: z.string().nullable() }),
+  failures: [WorkerUnauthorized],
 });

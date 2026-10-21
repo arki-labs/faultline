@@ -1,12 +1,12 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { getLogger } from '@arki/log';
 import { eq } from '@arki/db/orm';
 import { isFailure } from '@arki/failure';
 import { buildEngine, routes } from '@arki/http';
 import { standardWebhooks, verifyWebhook } from '@arki/http/webhooks';
 import { CommandNotFound } from '@arki/journal';
+import { getLogger } from '@arki/log';
 
 import type { Database } from '../db';
 import { env } from '../env';
@@ -22,8 +22,8 @@ import {
   ProviderRefused,
   providerSendRoute,
   WORKER_SECRET_HEADER,
-  WorkerUnauthorized,
   workerReportRoute,
+  WorkerUnauthorized,
 } from '../protocol';
 
 const log = getLogger('faultline:hooks');
@@ -46,7 +46,9 @@ const HANG_MS = 6_000;
  * - `partner/webhooks`: the partner's endpoint. Verifies the Standard
  *   Webhooks signature, then records the event once per `webhook-id`.
  * - `provider/mail`: a fake mail provider, so `@arki/mail` has a real HTTP
- *   service to talk to (and to time out on).
+ *   service to talk to (and to time out on). Like a real one it needs a key:
+ *   the worker secret. Visitors see the outbox only through `dispatch.outside`,
+ *   scoped to their own dispatches.
  *
  * The partner endpoint and the mail provider stand for systems outside the
  * app. They live in this process only so the demo runs with one command.
@@ -55,7 +57,7 @@ export function hooksEngine(db: Database) {
   const scheme = standardWebhooks({ secrets: [env.PARTNER_WEBHOOK_SECRET] });
 
   const worker = routes().bind(workerReportRoute, async ({ headers, body }) => {
-    if (!sameSecret(headers[WORKER_SECRET_HEADER], env.WORKER_SECRET)) return WorkerUnauthorized();
+    if (!sameSecret(headers[WORKER_SECRET_HEADER] ?? '', env.WORKER_SECRET)) return WorkerUnauthorized();
     const { value, replayed } = await withReplayProbe(() =>
       journal.run(
         db,
@@ -100,6 +102,7 @@ export function hooksEngine(db: Database) {
 
   const provider = routes()
     .bind(providerSendRoute, async ({ headers, body }, { signal }) => {
+      if (!sameSecret(headers[WORKER_SECRET_HEADER] ?? '', env.WORKER_SECRET)) return WorkerUnauthorized();
       const fault = headers['x-faultline-chaos'];
       if (fault === 'reject') return ProviderRefused();
       const key = headers['idempotency-key'];
@@ -116,7 +119,8 @@ export function hooksEngine(db: Database) {
       if (fault === 'uncertain') await sleep(HANG_MS, undefined, { signal });
       return { id: stored.id, deduped: inserted === undefined };
     })
-    .bind(providerLookupRoute, async ({ params }) => {
+    .bind(providerLookupRoute, async ({ params, headers }) => {
+      if (!sameSecret(headers[WORKER_SECRET_HEADER] ?? '', env.WORKER_SECRET)) return WorkerUnauthorized();
       const [row] = await db
         .select({ id: ProviderMail.id })
         .from(ProviderMail)

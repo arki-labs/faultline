@@ -6,7 +6,9 @@ import { AI_PROVIDERS } from './ai/providers';
 /** `true`/`false`/`1`/`0` from the environment. */
 const flagValues = z.enum(['true', 'false', '1', '0']);
 const flag = flagValues.default('true').transform(value => value === 'true' || value === '1');
-const optionalFlag = flagValues.optional().transform(value => (value === undefined ? undefined : value === 'true' || value === '1'));
+const optionalFlag = flagValues
+  .optional()
+  .transform(value => (value === undefined ? undefined : value === 'true' || value === '1'));
 
 /** Dev defaults, so `bun dev` needs no setup. They are public: production refuses them. */
 export const DEV_WORKER_SECRET = 'faultline-local-worker-secret';

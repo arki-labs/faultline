@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
+import type { MailTransport } from '@arki/mail';
 import { isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
 import { defineTemplate, MailRejected, MailUncertain } from '@arki/mail';
-import type { MailTransport } from '@arki/mail';
 
 import type { EndpointFault } from '../protocol';
 import { env } from '../env';
-import { CHAOS_HEADER, providerSendRoute, ProviderRefused } from '../protocol';
+import { CHAOS_HEADER, ProviderRefused, providerSendRoute, WORKER_SECRET_HEADER } from '../protocol';
 
 /** How long the transport waits for the provider. A slower answer is a `MailUncertain`. */
 export const MAIL_TIMEOUT_MS = 1_500;
@@ -37,7 +37,11 @@ export function providerTransport(fault: EndpointFault | undefined): MailTranspo
       const to = typeof message.to === 'string' ? message.to : message.to.join(', ');
       const result = await send(
         {
-          headers: { 'idempotency-key': key, ...(fault ? { [CHAOS_HEADER]: fault } : {}) },
+          headers: {
+            [WORKER_SECRET_HEADER]: env.WORKER_SECRET,
+            'idempotency-key': key,
+            ...(fault ? { [CHAOS_HEADER]: fault } : {}),
+          },
           body: { from: message.from, to, subject: message.subject, text: message.text },
         },
         options.signal ? { signal: options.signal } : {},
