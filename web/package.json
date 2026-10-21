@@ -1,0 +1,44 @@
+{
+  "name": "@faultline/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite dev",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arki/design-systems": "link:@arki/design-systems",
+    "@arki/failure": "link:@arki/failure",
+    "@arki/theme": "link:@arki/theme",
+    "@arki/ui": "link:@arki/ui",
+    "@faultline/backend": "workspace:*",
+    "@opentelemetry/api": "1.9.1",
+    "@orpc/client": "^1.15.5",
+    "@orpc/server": "^1.15.5",
+    "@orpc/tanstack-query": "^1.15.5",
+    "@tanstack/react-query": "5.104.1",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
+    "@tanstack/react-start": "1.168.60",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^24.19.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "nitro": "3.0.260903-beta",
+    "tailwindcss": "4.3.3",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^6.0.3",
+    "vite": "8.3.3"
+  }
+}

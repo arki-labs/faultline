@@ -1,0 +1,5 @@
+[install]
+# Hoisted layout (same as the arki monorepo). Packages resolve their
+# dependencies through the top-level node_modules, which is what lets
+# `scripts/arki-deps.ts link` share one React / OTel API with the monorepo.
+linker = "hoisted"

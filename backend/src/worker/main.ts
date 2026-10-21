@@ -1,0 +1,62 @@
+/**
+ * The Faultline worker: a separate process the web server spawns, and the
+ * chaos panel kills. Run on its own with `bun run worker`.
+ *
+ * - SIGKILL ends it at once. Its job claim stays in the queue folder until
+ *   it expires; the next worker runs the job again (journey 3).
+ * - SIGTERM drains it: `hookSignals` stops the app, the HTTP server stops
+ *   taking jobs, pg-boss waits for the job in flight, then it exits (journey 4).
+ */
+import { defineApp, hookSignals } from '@arki/dot';
+import { feature } from '@arki/dot/feature';
+import { log } from '@arki/dot/log';
+import { service } from '@arki/dot/plugin';
+import { isFailure } from '@arki/failure';
+import { endpoints, routes } from '@arki/http';
+import { http } from '@arki/http/dot';
+import { asyncContext, fromEnv, stdout } from '@arki/log/node';
+
+import type { DeliveryQueue } from './queue-plugin';
+import { env } from '../env';
+import { WORKER_APP_NAME } from '../info';
+import { enqueueDelivery, workerHealth } from '../protocol';
+import { deliveryQueue } from './queue-plugin';
+
+const startedAt = new Date().toISOString();
+
+/** Filled in once the app has started: the health route reports its live diagnostics. */
+const doctor: { read: () => unknown } = { read: () => null };
+
+const control = feature('control', {
+  needs: { deliveryQueue: service<DeliveryQueue>() },
+  use: [
+    endpoints(({ deliveryQueue: queue }: { readonly deliveryQueue: DeliveryQueue }) =>
+      routes()
+        .bind(enqueueDelivery, ({ body }) => queue.enqueue(body))
+        .bind(workerHealth, () => ({ pid: process.pid, startedAt, doctor: doctor.read() })),
+    ),
+  ],
+});
+
+export const workerApp = defineApp(WORKER_APP_NAME, { version: env.APP_VERSION, hookTimeoutMs: 20_000 })
+  .use(
+    log(() => ({
+      ...fromEnv(),
+      context: asyncContext(),
+      channels: { stdout: stdout() },
+      default: { level: 'info', channels: ['stdout'] },
+    })),
+  )
+  .use(deliveryQueue)
+  .features([control])
+  .serve(http({ port: env.WORKER_PORT, hostname: '127.0.0.1' }));
+
+if (import.meta.main) {
+  const app = await workerApp.start();
+  if (isFailure(app)) {
+    process.stderr.write(`faultline worker did not start: ${app.code} ${app.message}\n`);
+    process.exit(1);
+  }
+  doctor.read = () => app.diagnostics;
+  hookSignals(app, { timeoutMs: 15_000 });
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.nitro
+.cache
+.local
+bun.lock
+web/src/routeTree.gen.ts
+backend/src/*.generated.ts
+backend/drizzle
+test-results
+playwright-report

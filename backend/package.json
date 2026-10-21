@@ -1,0 +1,56 @@
+{
+  "name": "@faultline/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./ai/failures": "./src/ai/failures.ts",
+    "./api": "./src/api.ts",
+    "./app": "./src/app.ts",
+    "./env": "./src/env.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./xray": "./src/xray/index.ts",
+    "./xray/register": "./src/xray/register.ts",
+    "./xray/types": "./src/xray/types.ts",
+    "./xray/visitor": "./src/xray/visitor.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate && bun ../scripts/bundle-migrations.ts",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arki/ai": "link:@arki/ai",
+    "@arki/contracts": "link:@arki/contracts",
+    "@arki/db": "link:@arki/db",
+    "@arki/dot": "link:@arki/dot",
+    "@arki/env": "link:@arki/env",
+    "@arki/failure": "link:@arki/failure",
+    "@arki/http": "link:@arki/http",
+    "@arki/journal": "link:@arki/journal",
+    "@arki/lock": "link:@arki/lock",
+    "@arki/log": "link:@arki/log",
+    "@arki/mail": "link:@arki/mail",
+    "@arki/queue": "link:@arki/queue",
+    "@arki/resilience": "link:@arki/resilience",
+    "@arki/schedule": "link:@arki/schedule",
+    "@arki/ts": "link:@arki/ts",
+    "@electric-sql/pglite": "^0.4.6",
+    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/context-async-hooks": "^2.12.0",
+    "@opentelemetry/resources": "^2.12.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0",
+    "@opentelemetry/sdk-trace-node": "^2.12.0",
+    "@opentelemetry/semantic-conventions": "^1.43.0",
+    "@orpc/server": "^1.15.5",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1",
+    "drizzle-kit": "1.0.0-rc.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11"
+  }
+}

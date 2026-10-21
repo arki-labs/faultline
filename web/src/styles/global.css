@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+/* Atelier: warm, editorial. Fonts first, then tokens, then the Tailwind bridge. */
+@import '@arki/design-systems/atelier/fonts.css';
+@import '@arki/design-systems/atelier/tokens.css';
+@import '@arki/design-systems/atelier/theme-bridge.css';
+
+@plugin 'tailwindcss-animate';
+@plugin '@tailwindcss/typography';
+
+/* Let Tailwind see the class names inside @arki/ui components. The path is the
+   repo-root node_modules (hoisted linker, see bunfig.toml), in link and npm mode alike. */
+@source '../../../node_modules/@arki/ui/src';
+
+@custom-variant dark (&:is(.dark *, [data-theme='dark'] *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 25%, transparent);
+  }
+}
+
+/* X-ray rail: hairline grid behind the waterfall. */
+@utility xray-grid {
+  background-image: linear-gradient(to right, color-mix(in oklch, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
