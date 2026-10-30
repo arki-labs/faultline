@@ -141,6 +141,7 @@ export const queueDispatch = j.command(
     body: z.string(),
     chaos: z.array(chaosFlagSchema),
   }),
+  { writes: [DispatchQueued] },
   (input, { write }) => {
     markHandlerRan();
     return write(dispatch, input.id, row =>
@@ -162,6 +163,7 @@ export const queueDispatch = j.command(
 export const markNotQueued = j.command(
   'markNotQueued',
   z.object({ id: z.string().min(1), reason: z.string() }),
+  { writes: [DispatchNotQueued] },
   (input, { write }) => {
     markHandlerRan();
     return write(dispatch, input.id, row =>
@@ -179,6 +181,20 @@ export const markNotQueued = j.command(
 export const recordReport = j.command(
   'recordReport',
   z.object({ dispatchId: z.string().min(1), report: reportSchema }),
+  {
+    writes: [
+      AttemptStarted,
+      ClaimExpired,
+      MailSent,
+      MailUncertain,
+      MailRejected,
+      RetryScheduled,
+      RetriesExhausted,
+      WebhookDelivered,
+      WebhookRefused,
+      AttemptFinished,
+    ],
+  },
   async (input, { write }) => {
     markHandlerRan();
     const { report } = input;
@@ -230,6 +246,7 @@ export const recordReport = j.command(
 export const reconcileMail = j.command(
   'reconcileMail',
   z.object({ dispatchId: z.string().min(1), found: z.boolean(), messageId: z.string().nullable() }),
+  { writes: [MailReconciled] },
   (input, { write }) => {
     markHandlerRan();
     return write(dispatch, input.dispatchId, row => {
@@ -250,6 +267,7 @@ export const recordWorker = j.command(
     z.object({ event: z.literal('signalled'), pid: z.int(), signal: z.enum(['SIGKILL', 'SIGTERM']) }),
     z.object({ event: z.literal('exited'), pid: z.int(), code: z.int().nullable(), signal: z.string().nullable() }),
   ]),
+  { writes: [WorkerSpawned, WorkerReady, WorkerSignalled, WorkerExited, WorkerRegistered] },
   (input, { write }) => {
     markHandlerRan();
     return write(worker, WORKER_ID, row => {
@@ -276,6 +294,7 @@ export const recordWorker = j.command(
 export const receivePartnerEvent = j.command(
   'receivePartnerEvent',
   z.object({ webhookId: z.string().min(1), dispatchId: z.string(), title: z.string() }),
+  { writes: [PartnerEventReceived] },
   async (input, { write, commandId }) => {
     markHandlerRan();
     await write(partnerInbox, input.webhookId, row =>

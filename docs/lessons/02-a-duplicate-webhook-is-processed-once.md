@@ -52,6 +52,7 @@ second run with the same key returns that stored result and does not call the ha
 export const receivePartnerEvent = j.command(
   'receivePartnerEvent',
   z.object({ webhookId: z.string().min(1), dispatchId: z.string(), title: z.string() }),
+  { writes: [PartnerEventReceived] },
   async (input, { write, commandId }) => {
     markHandlerRan();
     await write(partnerInbox, input.webhookId, row =>
