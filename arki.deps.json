@@ -1,21 +1,69 @@
 {
   "linkRoot": "../../packages",
   "packages": {
-    "@arki/ai": { "path": "ai", "version": null },
-    "@arki/contracts": { "path": "contracts", "version": "0.2.0" },
-    "@arki/db": { "path": "db", "version": "0.4.0" },
-    "@arki/dot": { "path": "dot", "version": "0.7.0" },
-    "@arki/env": { "path": "env", "version": "0.1.0" },
-    "@arki/failure": { "path": "failure", "version": "0.1.0" },
-    "@arki/http": { "path": "http", "version": "0.3.0" },
-    "@arki/journal": { "path": "journal", "version": "0.3.0" },
-    "@arki/lock": { "path": "lock", "version": "0.1.0" },
-    "@arki/log": { "path": "log", "version": "0.2.0" },
-    "@arki/mail": { "path": "mail", "version": "0.2.0" },
-    "@arki/queue": { "path": "queue", "version": null },
-    "@arki/resilience": { "path": "resilience", "version": "0.2.0" },
-    "@arki/schedule": { "path": "schedule", "version": null },
-    "@arki/ts": { "path": "ts", "version": "0.0.4" },
-    "@arki/ui": { "path": "ui", "version": "0.1.6" }
+    "@arki/ai": {
+      "path": "ai",
+      "version": null
+    },
+    "@arki/contracts": {
+      "path": "contracts",
+      "version": "0.2.0"
+    },
+    "@arki/db": {
+      "path": "db",
+      "version": "0.4.0"
+    },
+    "@arki/dot": {
+      "path": "dot",
+      "version": "0.7.0"
+    },
+    "@arki/env": {
+      "path": "env",
+      "version": "0.1.0"
+    },
+    "@arki/failure": {
+      "path": "failure",
+      "version": "0.3.0"
+    },
+    "@arki/http": {
+      "path": "http",
+      "version": "0.3.0"
+    },
+    "@arki/journal": {
+      "path": "journal",
+      "version": "0.3.0"
+    },
+    "@arki/lock": {
+      "path": "lock",
+      "version": "0.1.0"
+    },
+    "@arki/log": {
+      "path": "log",
+      "version": "0.4.0"
+    },
+    "@arki/mail": {
+      "path": "mail",
+      "version": "0.2.0"
+    },
+    "@arki/queue": {
+      "path": "queue",
+      "version": null
+    },
+    "@arki/resilience": {
+      "path": "resilience",
+      "version": "0.2.0"
+    },
+    "@arki/schedule": {
+      "path": "schedule",
+      "version": null
+    },
+    "@arki/ts": {
+      "path": "ts",
+      "version": "0.1.0"
+    },
+    "@arki/ui": {
+      "path": "ui",
+      "version": "0.1.6"
+    }
   }
 }
