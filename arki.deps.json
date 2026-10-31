@@ -15,7 +15,7 @@
     },
     "@arki/dot": {
       "path": "dot",
-      "version": "0.7.0"
+      "version": null
     },
     "@arki/env": {
       "path": "env",
@@ -43,7 +43,7 @@
     },
     "@arki/mail": {
       "path": "mail",
-      "version": "0.2.0"
+      "version": null
     },
     "@arki/queue": {
       "path": "queue",
