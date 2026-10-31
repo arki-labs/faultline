@@ -7,7 +7,7 @@
     },
     "@arki/contracts": {
       "path": "contracts",
-      "version": "0.2.0"
+      "version": "0.4.0"
     },
     "@arki/db": {
       "path": "db",
