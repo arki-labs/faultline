@@ -20,6 +20,8 @@ export const journalCursors = journalTableSet.cursors;
 export const journalWorkflowRuns = journalTableSet.workflowRuns;
 export const journalWorkflowSteps = journalTableSet.workflowSteps;
 export const journalWorkflowSignals = journalTableSet.workflowSignals;
+export const journalWorkflowWaits = journalTableSet.workflowWaits;
+export const journalLimits = journalTableSet.limits;
 
 /** Stops compiling, and names the table, when a journal upgrade adds one this module does not export. */
 export type JournalTablesCheck = ExportsEveryJournalTable<typeof thisModule>;

@@ -11,12 +11,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arki/design-systems": "link:@arki/design-systems",
     "@arki/dot": "link:@arki/dot",
     "@arki/failure": "link:@arki/failure",
-    "@arki/theme": "link:@arki/theme",
     "@arki/ui": "link:@arki/ui",
     "@faultline/backend": "workspace:*",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@opentelemetry/api": "1.9.1",
     "@orpc/client": "^1.15.5",
     "@orpc/server": "^1.15.5",

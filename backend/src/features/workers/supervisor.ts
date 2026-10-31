@@ -4,7 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { ChildProcess } from 'node:child_process';
 import { z } from 'zod';
 
-import { plugin, service } from '@arki/dot/plugin';
+import { infra, service } from '@arki/dot/unit';
 import { defineFailure, isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
 import { createLocks } from '@arki/lock';
@@ -144,7 +144,7 @@ export class WorkerSupervisor {
  * `WORKER_AUTOSTART=false`), `stop` drains it. On a Vite hot update the old
  * app stops first, so two workers never share the queue folder.
  */
-export const workerSupervisor = plugin({
+export const workerSupervisor = infra({
   name: 'worker-supervisor',
   needs: { db: service<Database>() },
   provides: {

@@ -1,6 +1,6 @@
 import { isFailure } from '@arki/failure';
 import { errorMap, orThrowRpc } from '@arki/failure/orpc';
-import { LockHeld } from '@arki/lock';
+import { LOCK_RUN_FAILURES, LockHeld } from '@arki/lock';
 
 import { publicProcedure } from '../../core/orpc';
 import { workerRow } from '../dispatch/read';
@@ -23,7 +23,7 @@ export const workersRouter = {
   }),
 
   start: publicProcedure
-    .errors(errorMap(WorkerAlreadyRunning, WorkerDidNotStart, WorkerBusy, ...gateErrors))
+    .errors(errorMap(WorkerAlreadyRunning, WorkerDidNotStart, WorkerBusy, ...LOCK_RUN_FAILURES, ...gateErrors))
     .handler(async ({ context, errors }) => {
       const allowed = context.chaosGate.check(context.visitorId);
       if (isFailure(allowed)) return orThrowRpc(allowed, errors);
@@ -34,7 +34,7 @@ export const workersRouter = {
 
   /** SIGTERM: drain, then exit. */
   stop: publicProcedure
-    .errors(errorMap(WorkerNotRunning, WorkerBusy, ...gateErrors))
+    .errors(errorMap(WorkerNotRunning, WorkerBusy, ...LOCK_RUN_FAILURES, ...gateErrors))
     .handler(async ({ context, errors }) => {
       const allowed = context.chaosGate.check(context.visitorId);
       if (isFailure(allowed)) return orThrowRpc(allowed, errors);

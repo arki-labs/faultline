@@ -1,0 +1,258 @@
+/* The atelier theme: fonts, semantic tokens (light and dark) and the Tailwind
+   bridge that maps them onto classes (bg-background, text-primary, ...).
+   @arki/ui reads these standard shadcn token names. Copied from the atelier
+   design system on 2026-10-21; this app owns it now, so edit the values freely. */
+
+/* ─── Fonts (self-hosted via @fontsource, no CDN) ─── */
+/* Body text — humanist variable sans with optical sizing */
+@import '@fontsource-variable/plus-jakarta-sans';
+/* Code — monospaced variable font with ligatures */
+@import '@fontsource-variable/jetbrains-mono';
+/* Headlines — warm variable serif with optical & grade axes */
+@import '@fontsource-variable/fraunces';
+
+/* ═══════════════════════════════════════════════════════════════
+   ATELIER DESIGN SYSTEM — Tokens
+   "The workshop/studio" — hand-crafted, warm, scholarly aesthetic
+
+   Warm ivory foundations, serif headlines, pastel accents,
+   generous whitespace, layered warm-tinted depth. Professional
+   yet approachable.
+
+   Type scale: inherits Tailwind v4 defaults (16px base; ratios
+   are pragmatic, not strict 1.25×). Future systems may opt into
+   stricter mathematical scales via overrides.
+
+   Border radius: 0.75rem (12px) — softer than workbench's 6px,
+   matching the warmer scholarly character.
+
+   Depth strategy: warm-tinted layered shadows. The primary hue
+   (24, amber-orange) bleeds into shadow color so depth feels of
+   the same family as the surface above it.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── LIGHT MODE — Warm ivory with amber accent ─── */
+:root {
+  --heading-font: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --background: hsl(36 33% 97%);
+  --foreground: hsl(24 10% 12%);
+  --card: hsl(36 30% 99%);
+  --card-foreground: hsl(24 10% 12%);
+  --popover: hsl(36 30% 99%);
+  --popover-foreground: hsl(24 10% 12%);
+  --primary: hsl(24 90% 40.5%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(36 25% 94%);
+  --secondary-foreground: hsl(24 10% 12%);
+  --muted: hsl(36 20% 93%);
+  --muted-foreground: hsl(24 8% 42.5%);
+  --accent: hsl(36 25% 94%);
+  --accent-foreground: hsl(24 10% 12%);
+  --destructive: hsl(0 72% 47%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --destructive-surface: hsl(0 60% 94%);
+  --success: hsl(165 60% 26%);
+  --success-surface: hsl(165 45% 93%);
+  --warning: hsl(30 90% 28%);
+  --warning-surface: hsl(36 80% 92%);
+  --info: hsl(220 55% 38%);
+  --info-surface: hsl(220 50% 94%);
+  --border: hsl(36 15% 88%);
+  --input: hsl(36 15% 54%);
+  --ring: hsl(24 90% 40.5%);
+  --chart-1: hsl(24 90% 40.5%);
+  --chart-2: hsl(173 50% 38%);
+  --chart-3: hsl(220 50% 45%);
+  --chart-4: hsl(43 80% 55%);
+  --chart-5: hsl(340 60% 52%);
+  --radius: 0.75rem;
+
+  /* Atelier depth — warm-tinted, layered for scholarly elevation */
+  --shadow-sm: 0 1px 2px 0 hsl(24 30% 20% / 0.04);
+  --shadow-md: 0 1px 2px hsl(24 30% 20% / 0.04), 0 4px 12px hsl(24 30% 20% / 0.06);
+  --shadow-lg: 0 1px 2px hsl(24 30% 20% / 0.04), 0 4px 12px hsl(24 30% 20% / 0.06), 0 12px 32px hsl(24 30% 20% / 0.08);
+
+  --sidebar-background: hsl(36 30% 98%);
+  --sidebar-foreground: hsl(24 10% 12%);
+  --sidebar-primary: hsl(24 90% 40.5%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(36 25% 94%);
+  --sidebar-accent-foreground: hsl(24 10% 12%);
+  --sidebar-border: hsl(36 15% 90%);
+  --sidebar-ring: hsl(24 90% 40.5%);
+}
+
+/* ─── DARK MODE — Warm charcoal with bright amber ─── */
+.dark {
+  --background: hsl(24 8% 7%);
+  --foreground: hsl(36 20% 90%);
+  --card: hsl(24 8% 10%);
+  --card-foreground: hsl(36 20% 90%);
+  --popover: hsl(24 8% 10%);
+  --popover-foreground: hsl(36 20% 90%);
+  --primary: hsl(24 95% 58%);
+  --primary-foreground: hsl(24 10% 7%);
+  --secondary: hsl(24 6% 14%);
+  --secondary-foreground: hsl(36 20% 90%);
+  --muted: hsl(24 6% 14%);
+  --muted-foreground: hsl(24 8% 55%);
+  --accent: hsl(24 6% 14%);
+  --accent-foreground: hsl(36 20% 90%);
+  --destructive: hsl(0 62% 63.5%);
+  --destructive-foreground: hsl(0 0% 14.5%);
+  --destructive-surface: hsl(0 30% 17%);
+  --success: hsl(160 55% 62%);
+  --success-surface: hsl(160 30% 16%);
+  --warning: hsl(36 92% 64%);
+  --warning-surface: hsl(36 40% 16%);
+  --info: hsl(220 75% 74%);
+  --info-surface: hsl(220 35% 18%);
+  --border: hsl(24 6% 18%);
+  --input: hsl(24 6% 38%);
+  --ring: hsl(24 95% 58%);
+  --chart-1: hsl(24 95% 58%);
+  --chart-2: hsl(160 55% 48%);
+  --chart-3: hsl(220 60% 60%);
+  --chart-4: hsl(43 80% 62%);
+  --chart-5: hsl(340 65% 60%);
+
+  /* Dark-mode depth — pure black falloff (warm tints don't read against dark backgrounds) */
+  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+  --shadow-md: 0 1px 2px hsl(0 0% 0% / 0.3), 0 4px 12px hsl(0 0% 0% / 0.36);
+  --shadow-lg: 0 1px 2px hsl(0 0% 0% / 0.3), 0 4px 12px hsl(0 0% 0% / 0.36), 0 12px 32px hsl(0 0% 0% / 0.42);
+
+  --sidebar-background: hsl(24 8% 7%);
+  --sidebar-foreground: hsl(36 20% 90%);
+  --sidebar-primary: hsl(24 95% 58%);
+  --sidebar-primary-foreground: hsl(24 10% 7%);
+  --sidebar-accent: hsl(24 6% 14%);
+  --sidebar-accent-foreground: hsl(36 20% 90%);
+  --sidebar-border: hsl(24 6% 18%);
+  --sidebar-ring: hsl(24 95% 58%);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ATELIER DESIGN SYSTEM — Tailwind v4 Theme Bridge
+
+   Maps CSS custom properties to Tailwind's --color-* namespace
+   so semantic classes (bg-primary, text-muted-foreground, etc.)
+   resolve correctly. Import this in your app's global.css after
+   importing tailwindcss.
+   ═══════════════════════════════════════════════════════════════ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Shadow tokens — Atelier uses warm-tinted layered shadows for "scholarly depth" feel */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* Atelier leans slightly slower (250ms) for warmer, more deliberate transitions */
+  --animate-accordion-down: accordion-down 0.25s ease-out;
+  --animate-accordion-up: accordion-up 0.25s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* ─── Reduced-motion guarantee ─────────────────────────────────
+   Hard-rule per workspace accessibility contract: any surface
+   importing this design system honors prefers-reduced-motion.
+   Apps may still add app-level animations; this catches them.
+   ─────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Scrollbar styling ────────────────────────────────────────
+   Workspace-wide thin, theme-aware scrollbar. Uses --border so
+   it follows light/dark mode automatically. Sits in @layer base
+   so any unlayered per-app override wins via cascade.
+   ─────────────────────────────────────────────────────────────── */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 5px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}

@@ -15,7 +15,7 @@ There is no "seen events" table. The signed `webhook-id` is the idempotency key 
 
 ```ts from="backend/src/hooks/index.ts#receiver"
 const partner = routes()
-  .derive('webhook', verifyWebhook({ scheme }))
+  .use(step(verifyWebhook({ scheme })))
   .bind(partnerWebhookRoute, async ({ headers, body }, { webhook, signal }) => {
     const fault = headers['x-faultline-chaos'];
     if (fault === 'hang') await sleep(HANG_MS, undefined, { signal });

@@ -2,9 +2,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { createRootRouteWithContext, HeadContent, Outlet, ScriptOnce, Scripts } from '@tanstack/react-router';
 
-import { ThemeProvider } from '@arki/theme';
-import { THEME_STORAGE_KEY, themeDetectionFn } from '@arki/theme/script';
 import { Toaster } from '@arki/ui/sonner';
+import { ThemeProvider } from '@arki/ui/theme';
+import { THEME_STORAGE_KEY, themeDetectionFn } from '@arki/ui/theme/script';
 
 import { AppShell } from '~/components/app-shell';
 import { NotFound } from '~/components/route-error';

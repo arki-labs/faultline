@@ -1,9 +1,12 @@
-import { composeRouter } from '@arki/dot/feature';
+import { dispatchRouter } from './features/dispatch/router';
+import { incidentsRouter } from './features/incidents/router';
+import { workersRouter } from './features/workers/router';
 
-import { features } from './features';
-
-/** The oRPC router the web app mounts at `/api/orpc`. */
-export const appRouter = composeRouter(features);
+/**
+ * The oRPC router the web app mounts at `/api/orpc`. Plain oRPC routers (not
+ * contract-first Dot features), so the router is composed here by hand.
+ */
+export const appRouter = { dispatch: dispatchRouter, workers: workersRouter, incidents: incidentsRouter };
 export type AppRouter = typeof appRouter;
 
 export { createRpcContext } from './core/context';

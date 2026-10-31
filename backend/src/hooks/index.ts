@@ -3,7 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { eq } from '@arki/db/orm';
 import { isFailure } from '@arki/failure';
-import { buildEngine, routes } from '@arki/http';
+import { buildEngine, routes, step } from '@arki/http';
 import { standardWebhooks, verifyWebhook } from '@arki/http/webhooks';
 import { CommandNotFound } from '@arki/journal';
 import { getLogger } from '@arki/log';
@@ -78,7 +78,7 @@ export function hooksEngine(db: Database) {
 
   // #region receiver
   const partner = routes()
-    .derive('webhook', verifyWebhook({ scheme }))
+    .use(step(verifyWebhook({ scheme })))
     .bind(partnerWebhookRoute, async ({ headers, body }, { webhook, signal }) => {
       const fault = headers['x-faultline-chaos'];
       if (fault === 'hang') await sleep(HANG_MS, undefined, { signal });

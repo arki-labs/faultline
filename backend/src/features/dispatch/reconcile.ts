@@ -1,5 +1,5 @@
 import { eq } from '@arki/db/orm';
-import { plugin, service } from '@arki/dot/plugin';
+import { infra, service } from '@arki/dot/unit';
 import { isFailure } from '@arki/failure';
 import { createClient } from '@arki/http/client';
 import { defineSchedule } from '@arki/schedule';
@@ -46,27 +46,31 @@ export async function reconcileUncertainMail(db: Database): Promise<{ checked: n
 /** Every 5 seconds, with `overlap: 'skip'`: a slow pass is never doubled. */
 export const RECONCILE_SCHEDULE = 'mail.reconcile-uncertain';
 
-/** `@arki/schedule` as a DOT plugin: armed on `start`, stopped on `stop`. */
-export const reconcileSchedule = plugin({
+/** The schedule runtime with the one reconcile schedule. */
+function reconcileRuntime(db: Database) {
+  return createScheduleRuntime({
+    schedules: [
+      defineSchedule({
+        name: RECONCILE_SCHEDULE,
+        every: '5s',
+        overlap: 'skip',
+        handler: () => reconcileUncertainMail(db),
+      }),
+    ],
+  });
+}
+
+/** `@arki/schedule` as a DOT infra unit: armed on `start`, stopped on `stop`. */
+export const reconcileSchedule = infra({
   name: 'schedule',
   needs: { db: service<Database>() },
-  provides: {
-    scheduler: ({ db }) =>
-      createScheduleRuntime({
-        schedules: [
-          defineSchedule({
-            name: RECONCILE_SCHEDULE,
-            every: '5s',
-            overlap: 'skip',
-            handler: () => reconcileUncertainMail(db),
-          }),
-        ],
-      }),
-  },
-  start: ({ scheduler }) => {
-    scheduler.start();
-  },
+  provides: { scheduler: ({ db }) => reconcileRuntime(db) },
+  // A failed start is returned, so the app does not run without its schedule. The parameter is
+  // annotated (from `reconcileRuntime`) so TypeScript can infer the start failure from this hook:
+  // a contextually typed one depends on `provides` above and is not used for inference.
+  start: ({ scheduler }: { readonly scheduler: ReturnType<typeof reconcileRuntime> }) => scheduler.start(),
   stop: async ({ scheduler }) => {
     await scheduler.stop();
+    return undefined;
   },
 });

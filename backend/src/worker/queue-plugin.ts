@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 
-import { plugin } from '@arki/dot/plugin';
+import { infra } from '@arki/dot/unit';
 import { isFailure } from '@arki/failure';
 import { createLocks, LockHeld } from '@arki/lock';
 import { fileStore } from '@arki/lock/file';
@@ -33,14 +33,16 @@ export class DeliveryQueue {
   private guard: { release(): Promise<unknown> } | undefined;
   private queue: ReturnType<typeof createRuntimeLocalQueueInstance<Record<string, never>>> | undefined;
 
-  async open(): Promise<void> {
+  /** Takes the folder lock, then opens the queue. A failure means this worker must not boot. */
+  async open() {
     const dataDir = path.resolve(env.QUEUE_DATA_DIR);
     const lockDir = path.resolve(env.LOCK_DIR);
     mkdirSync(path.dirname(dataDir), { recursive: true });
     mkdirSync(lockDir, { recursive: true });
     const locks = createLocks({ store: fileStore(lockDir, { stale: LOCK_STALE_MS }), namespace: 'faultline' });
     const guard = await locks.mutex('queue-folder').acquire({ wait: LOCK_STALE_MS * 4 });
-    if (LockHeld.is(guard)) throw new Error(`Another worker holds ${dataDir}. Stop it first.`);
+    if (LockHeld.is(guard)) log.error('another worker holds {dataDir}; stop it first', { dataDir });
+    if (isFailure(guard)) return guard;
     this.guard = guard;
     log.info('queue folder lock taken: {dataDir}', { dataDir });
     this.pglite = await PGlite.create(dataDir);
@@ -53,6 +55,7 @@ export class DeliveryQueue {
       monitorIntervalSeconds: 1,
     });
     await this.queue.register(deliveryJobs);
+    return undefined;
   }
 
   async start(): Promise<void> {
@@ -76,13 +79,10 @@ export class DeliveryQueue {
   }
 }
 
-export const deliveryQueue = plugin({
+export const deliveryQueue = infra({
   name: 'delivery-queue',
   provides: { deliveryQueue: () => new DeliveryQueue() },
-  boot: async ({ deliveryQueue }) => {
-    await deliveryQueue.open();
-    return undefined;
-  },
+  boot: ({ deliveryQueue }) => deliveryQueue.open(),
   start: async ({ deliveryQueue }) => {
     await deliveryQueue.start();
     return undefined;
